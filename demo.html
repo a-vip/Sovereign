@@ -34,7 +34,12 @@
       --dm-muted: #475569;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: rgba(var(--dm-accent-rgb), 0.34) transparent; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: rgba(var(--dm-accent-rgb), 0.30); border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: rgba(var(--dm-accent-rgb), 0.58); }
+    html[data-demo-theme="light"] *::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.24); }
     html, body { height: 100%; overflow: hidden; background: var(--dm-bg); color: var(--dm-text); font-family: 'JetBrains Mono', monospace; }
 
     .dm-app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100vw; overflow: hidden; }
@@ -507,9 +512,10 @@
           <span><b style="color:#ff2d55;">◎</b> Geofence</span>
         </div>
 
-        <!-- ZOOM CONTROLS -->
+        <!-- ZOOM CONTROLS (WITH LIVE SLIDER) -->
         <div class="dm-zoom-box">
           <span id="dm-zoom-readout">1.0x</span>
+          <input type="range" id="dm-z-slider" min="0.72" max="6.0" step="0.1" value="1.0" aria-label="Zoom 3D globe" style="width:62px;accent-color:var(--dm-accent);cursor:pointer;" />
           <button type="button" class="dm-zbtn" id="dm-z-in" title="Zoom in">+</button>
           <button type="button" class="dm-zbtn" id="dm-z-out" title="Zoom out">−</button>
           <button type="button" class="dm-zbtn" id="dm-z-rst" title="Reset 3D view">RESET</button>
@@ -520,6 +526,8 @@
           <button type="button" class="dm-ov-btn active" data-ov="assets">◆ FACILITIES</button>
           <button type="button" class="dm-ov-btn active" data-ov="arcs">⟿ CORRIDORS</button>
           <button type="button" class="dm-ov-btn active" data-ov="geofences">◎ GEOFENCES</button>
+          <button type="button" class="dm-ov-btn" data-ov="satellites">🛰️ ORBITAL</button>
+          <button type="button" class="dm-ov-btn" data-ov="weather">🌀 WEATHER</button>
           <button type="button" class="dm-ov-btn active" data-ov="labels">🏷️ LABELS</button>
           <button type="button" class="dm-ov-btn active" data-ov="spin">⟲ SPIN</button>
         </div>
@@ -554,8 +562,8 @@
 
   <div class="dm-toast" id="dm-toast"></div>
 
-  <script src="js/world-coastlines.js?v=20261128e"></script>
-  <script src="js/demo-studio.js?v=20261128e"></script>
+  <script src="js/world-coastlines.js?v=20261128f"></script>
+  <script src="js/demo-studio.js?v=20261128f"></script>
 </body>
 
 </html>

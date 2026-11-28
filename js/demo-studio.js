@@ -407,7 +407,7 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
     accentKey: 'cyan',
     uiMode: 'dark',
     autoSpin: true,
-    overlays: { assets: true, arcs: true, geofences: true, labels: true },
+    overlays: { assets: true, arcs: true, geofences: true, satellites: false, weather: false, labels: true },
     leftTab: 'signals', // 'signals' | 'ops' | 'docs' | 'byod'
     sevFilter: 'all',   // 'all' | 'critical' | 'open'
     searchQ: '',
@@ -540,9 +540,17 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
     let moved = false, startX = 0, startY = 0, lx = 0, ly = 0, prevPinch = null;
     const hoverTip = document.getElementById('dm-hover-tip');
     const zoomReadout = document.getElementById('dm-zoom-readout');
+    const zoomSlider = document.getElementById('dm-z-slider');
 
     function syncZoomText() {
       if (zoomReadout) zoomReadout.textContent = `${tgtZoom.toFixed(1)}x`;
+      if (zoomSlider) zoomSlider.value = String(tgtZoom.toFixed(2));
+    }
+
+    function setZoomAbsolute(val) {
+      const z = Math.max(0.72, Math.min(6.0, Number(val) || 1.0));
+      tgtZoom = z;
+      syncZoomText();
     }
 
     function resize() {
@@ -796,6 +804,45 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
           });
         });
       }
+
+      // Synoptic Weather & Storm Cone Overlay (interactive hover!)
+      if (state.overlays.weather) {
+        const DEMO_STORMS = [
+          { id: 'wx-n-atl', name: 'North Atlantic Gale System', lat: 49.5, lon: -24.0, rDeg: 7.5, cat: 'Gale 48 kt · Sea State 6' },
+          { id: 'wx-arabian', name: 'Arabian Sea Monsoon Squall', lat: 16.5, lon: 62.5, rDeg: 6.2, cat: 'Convective Cell · 38 kt' },
+          { id: 'wx-wpac', name: 'Western Pacific Tropical Low', lat: 19.2, lon: 129.4, rDeg: 8.2, cat: 'Typhoon Watch · 62 kt' },
+          { id: 'wx-gulf', name: 'Caribbean Squall Corridor', lat: 21.8, lon: -81.2, rDeg: 5.8, cat: 'Heavy Rain · Radar Cell' }
+        ];
+        DEMO_STORMS.forEach((st, idx) => {
+          const driftLon = ((st.lon + Math.sin(elapsed * 0.15 + idx) * 1.4 + 540) % 360) - 180;
+          const p = proj3D(llUnit(st.lat, driftLon), cLon, sLon, cLat, sLat, cx, cy, R);
+          if (p.z <= 0.08) return;
+          const rad = st.rDeg * (R / 60);
+          const wxGrad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, rad);
+          wxGrad.addColorStop(0, 'rgba(6, 182, 212, 0.44)');
+          wxGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.22)');
+          wxGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = wxGrad;
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad * 0.62, elapsed * 0.6, elapsed * 0.6 + Math.PI * 1.65); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill();
+          screenHits.push({
+            x: p.x, y: p.y, r: Math.max(12, rad * 0.5), priority: 2,
+            tipTitle: `🌀 ${st.name}`,
+            tipMeta: `${st.cat} · Live corridor weather overlay`,
+            payload: {
+              id: st.id, sev: 3, cat: 'WEATHER', grade: 'LIVE', time: 'Active',
+              title: st.name, loc: `${st.lat.toFixed(1)}°, ${driftLon.toFixed(1)}°`,
+              lat: st.lat, lon: driftLon, summary: `${st.cat}. Monitored against corridor ETAs and private assets.`, source: 'Synoptic Weather Feed'
+            }
+          });
+        });
+      }
       ctx.restore();
 
       // Atmospheric Rim
@@ -803,6 +850,68 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
         ctx.strokeStyle = light ? 'rgba(2,132,199,0.55)' : `rgba(${ar},${ag},${ab},0.58)`;
         ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Animated LEO Satcom & Earth-Observation Orbital Passes Overlay
+      if (state.overlays.satellites) {
+        const DEMO_SATS = [
+          { code: 'SAR-01', name: 'Sentinel SAR-1A', inc: 52, raan: 20, phase: 0.4, speed: 0.22, col: '#00f5ff', alt: '693 km SSO' },
+          { code: 'AIS-04', name: 'Maritime AIS-LEO 4', inc: 68, raan: 135, phase: 2.1, speed: 0.19, col: '#34d399', alt: '540 km LEO' },
+          { code: 'COM-09', name: 'Sovereign Satcom-9', inc: 38, raan: -70, phase: 4.0, speed: 0.16, col: '#c084fc', alt: '820 km LEO' }
+        ];
+        DEMO_SATS.forEach((sat) => {
+          const incR = sat.inc * DEG;
+          const th0 = elapsed * sat.speed + sat.phase;
+          const altScale = 1.11;
+          ctx.save();
+          ctx.strokeStyle = `${sat.col}55`;
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          let pen = false;
+          for (let deg = 0; deg <= 360; deg += 8) {
+            const th = th0 + deg * DEG;
+            const latD = Math.asin(Math.sin(incR) * Math.sin(th)) / DEG;
+            const lonD = ((Math.atan2(Math.cos(incR) * Math.sin(th), Math.cos(th)) / DEG + sat.raan + 540) % 360) - 180;
+            const u = llUnit(latD, lonD);
+            const p = proj3D([u[0] * altScale, u[1] * altScale, u[2] * altScale], cLon, sLon, cLat, sLat, cx, cy, R);
+            if (p.z > -0.18) { if (!pen) { ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y); } else pen = false;
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          const latNow = Math.asin(Math.sin(incR) * Math.sin(th0)) / DEG;
+          const lonNow = ((Math.atan2(Math.cos(incR) * Math.sin(th0), Math.cos(th0)) / DEG + sat.raan + 540) % 360) - 180;
+          const uNow = llUnit(latNow, lonNow);
+          const pSat = proj3D([uNow[0] * altScale, uNow[1] * altScale, uNow[2] * altScale], cLon, sLon, cLat, sLat, cx, cy, R);
+          if (pSat.z > -0.1) {
+            ctx.save();
+            ctx.translate(pSat.x, pSat.y);
+            ctx.rotate(-0.4);
+            ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
+            ctx.fillRect(-8, -2, 4.5, 4); ctx.strokeRect(-8, -2, 4.5, 4);
+            ctx.fillRect(3.5, -2, 4.5, 4); ctx.strokeRect(3.5, -2, 4.5, 4);
+            ctx.fillStyle = sat.col;
+            ctx.fillRect(-2.4, -2.6, 4.8, 5.2); ctx.strokeRect(-2.4, -2.6, 4.8, 5.2);
+            ctx.restore();
+            if (state.overlays.labels) {
+              ctx.font = '800 8px "JetBrains Mono", monospace';
+              ctx.fillStyle = sat.col;
+              ctx.fillText(sat.code, pSat.x + 10, pSat.y + 3);
+            }
+            screenHits.push({
+              x: pSat.x, y: pSat.y, r: 13, priority: 8,
+              tipTitle: `🛰️ ${sat.name} (${sat.code})`,
+              tipMeta: `${sat.alt} · Live LEO pass over ${latNow.toFixed(1)}°, ${lonNow.toFixed(1)}°`,
+              payload: {
+                id: sat.code, sev: 2, cat: 'ORBITAL', grade: 'LIVE', time: 'Overhead',
+                title: `${sat.name} (${sat.code})`, loc: `${latNow.toFixed(2)}°, ${lonNow.toFixed(2)}° · ${sat.alt}`,
+                lat: latNow, lon: lonNow, summary: 'Simulated private LEO Earth-observation / AIS pass synchronized to corridor assets.', source: 'Orbital Telemetry Layer'
+              }
+            });
+          }
+        });
       }
 
       // Animated Geodesic Corridors
@@ -929,7 +1038,7 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
       });
     }
     requestAnimationFrame(frame);
-    return { flyTo, stepZoom, resetView };
+    return { flyTo, stepZoom, setZoomAbsolute, resetView };
   }
 
   let mapEngine = null;
@@ -1532,6 +1641,7 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
     document.getElementById('dm-z-in')?.addEventListener('click', () => mapEngine?.stepZoom(1));
     document.getElementById('dm-z-out')?.addEventListener('click', () => mapEngine?.stepZoom(-1));
     document.getElementById('dm-z-rst')?.addEventListener('click', () => mapEngine?.resetView());
+    document.getElementById('dm-z-slider')?.addEventListener('input', (e) => mapEngine?.setZoomAbsolute(e.target.value));
     document.querySelectorAll('[data-ov]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const k = btn.dataset.ov;

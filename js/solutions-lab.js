@@ -1019,7 +1019,23 @@ const SOV_DEMO_LOOM_URL = '';
       });
     });
 
-    /* ── DEPLOYMENT ARCHITECTURE SWITCHER ── */
+    /* ── BEFORE / AFTER INTERACTIVE COMPARISON SLIDER ── */
+    const baCard = document.getElementById('ba-compare-card');
+    const baInput = document.getElementById('ba-slider-input');
+    const baLabel = document.getElementById('ba-pct-label');
+    if (baCard && baInput) {
+      const syncBa = () => {
+        const pct = Math.max(8, Math.min(92, Number(baInput.value) || 50));
+        baCard.style.setProperty('--ba-pct', `${pct}%`);
+        if (baLabel) {
+          baLabel.textContent = pct <= 25 ? 'SOVEREIGN VIEW' : pct >= 75 ? 'LEGACY VIEW' : `${pct}% SPLIT`;
+        }
+      };
+      baInput.addEventListener('input', syncBa);
+      syncBa();
+    }
+
+    /* ── DEPLOYMENT ARCHITECTURE SWITCHER (+ 1-CLICK IT/INFOSEC BRIEF COPY) ── */
     const archBtns = document.querySelectorAll('[data-arch]');
     const archPanel = document.getElementById('arch-detail-panel');
 
@@ -1043,68 +1059,135 @@ const SOV_DEMO_LOOM_URL = '';
             </div>
           `).join('')}
         </div>
+        <div class="arch-flow-strip">
+          <span class="arch-flow-pill">① Your Sources</span>
+          <span>→</span>
+          <span class="arch-flow-pill">② Sealed Vector DB</span>
+          <span>→</span>
+          <span class="arch-flow-pill">③ Zero-Retention LLM</span>
+          <span>→</span>
+          <span class="arch-flow-pill">④ Audited [1..N] Citations</span>
+          <button type="button" id="arch-copy-brief-btn" class="btn-secondary" style="margin-left:auto;padding:6px 11px;font-size:9.5px;">
+            📋 Copy IT &amp; Security Brief
+          </button>
+        </div>
       `;
+      const copyBtn = document.getElementById('arch-copy-brief-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const briefText = [
+            `SOVEREIGN DEPLOYMENT & SECURITY BRIEF — ${m.title.toUpperCase()}`,
+            `Timeline: ${m.timeline} | Badge: ${m.badge}`,
+            `Overview: ${m.sub}`,
+            ...m.specs.map((s) => `- ${s.k}: ${s.v}`),
+            `Guarantee: Zero third-party model training · Strict source-level [1..N] citation verification.`,
+            `Architecture Contact: https://sovdash.com/enterprise.html`
+          ].join('\n');
+          navigator.clipboard?.writeText(briefText).catch(() => {});
+          copyBtn.textContent = '✓ Security Brief Copied';
+          setTimeout(() => { copyBtn.textContent = '📋 Copy IT & Security Brief'; }, 2200);
+        });
+      }
     }
     if (archBtns.length) {
       archBtns.forEach((b) => b.addEventListener('click', () => renderArch(b.dataset.arch)));
       renderArch('vpc');
     }
 
-    /* ── INTERACTIVE PILOT SCOPE & TIMELINE ESTIMATOR ── */
+    /* ── INTERACTIVE MULTI-SLIDER SCOPE & ROI VALUE CALCULATOR ── */
     const estConnectors = document.getElementById('est-connectors');
     const estConnectorsVal = document.getElementById('est-connectors-val');
+    const estTeam = document.getElementById('est-team');
+    const estTeamVal = document.getElementById('est-team-val');
+    const estHours = document.getElementById('est-hours');
+    const estHoursVal = document.getElementById('est-hours-val');
     const estDeploy = document.getElementById('est-deploy');
     const estDocs = document.getElementById('est-docs');
     const estStageEl = document.getElementById('est-stage');
     const estWeeksEl = document.getElementById('est-weeks');
     const estBudgetEl = document.getElementById('est-budget');
+    const estHrsYrEl = document.getElementById('est-hrs-yr');
+    const estPaybackEl = document.getElementById('est-payback');
     const estSummaryEl = document.getElementById('est-summary');
     const estSendBtn = document.getElementById('est-send-btn');
+    const estCopyCfoBtn = document.getElementById('est-copy-cfo');
+    let latestCfoBrief = '';
 
     function updateEstimator() {
       if (!estConnectors || !estDeploy || !estDocs) return;
       const conns = Number(estConnectors.value);
+      const seats = estTeam ? Number(estTeam.value) : 12;
+      const hrsPerWk = estHours ? Number(estHours.value) : 5;
       const deploy = estDeploy.value;
       const docs = estDocs.value;
       if (estConnectorsVal) estConnectorsVal.textContent = conns === 10 ? '10+ Sources' : `${conns} Source${conns > 1 ? 's' : ''}`;
+      if (estTeamVal) estTeamVal.textContent = `${seats} Seats`;
+      if (estHoursVal) estHoursVal.textContent = `${hrsPerWk} hrs/wk`;
 
       let minW = 2, maxW = 4;
       let stage = 'Discovery & Working Pilot';
       let range = '£4,500 – £8,500';
+      let midBudget = 6500;
 
       if (conns >= 5 || deploy === 'onprem' || docs === 'enterprise') {
         stage = 'Production Enterprise Build';
         minW = deploy === 'onprem' ? 7 : 5;
         maxW = deploy === 'onprem' ? 11 : 8;
         range = deploy === 'onprem' ? '£28,000 – £55,000+' : '£15,000 – £35,000';
+        midBudget = deploy === 'onprem' ? 38000 : 24000;
       } else if (conns >= 3 || deploy === 'vpc' || docs === 'medium') {
         stage = 'Dedicated VPC Pilot → Production';
         minW = 3;
         maxW = 6;
         range = '£7,500 – £18,000';
+        midBudget = 12500;
       }
+
+      const annualHrs = seats * hrsPerWk * 48;
+      const annualValue = annualHrs * 65; // Conservative £65/hr blended senior analyst cost
+      const paybackMonths = Math.max(0.3, (midBudget / Math.max(1, annualValue)) * 12);
+      const wks = Math.max(1, Math.round(paybackMonths * 4));
+      const paybackStr = paybackMonths < 1 ? `< ${wks} Week${wks === 1 ? '' : 's'}` : `~${paybackMonths.toFixed(1)} Mos`;
 
       if (estStageEl) estStageEl.textContent = stage;
       if (estWeeksEl) estWeeksEl.textContent = `${minW}–${maxW} Weeks`;
       if (estBudgetEl) estBudgetEl.textContent = range;
+      if (estHrsYrEl) estHrsYrEl.textContent = `${annualHrs.toLocaleString()} hrs`;
+      if (estPaybackEl) estPaybackEl.textContent = paybackStr;
 
       const deployName = deploy === 'onprem' ? 'Air-Gapped On-Premise' : (deploy === 'vpc' ? 'Private Cloud VPC' : 'Managed Single-Tenant');
       const docsName = docs === 'enterprise' ? '100k+ Docs / Multi-DB' : (docs === 'medium' ? '5k–100k Docs & SQL' : 'Up to 5,000 Docs');
       if (estSummaryEl) {
-        estSummaryEl.textContent = `${conns} live connectors · ${docsName} · ${deployName} · Zero-retention citation-locked RAG AI + custom 3D/2D map layers.`;
+        estSummaryEl.textContent = `${conns} live connectors · ${seats} seats · ${docsName} · ${deployName} · Modeled annual productivity capacity: ~£${annualValue.toLocaleString()}/yr.`;
       }
+      latestCfoBrief = [
+        `SOVEREIGN PRIVATE INTELLIGENCE — SCOPE & ROI SUMMARY`,
+        `Recommended Track: ${stage} (${minW}–${maxW} Weeks | ${range})`,
+        `Configuration: ${conns} live connectors · ${docsName} · ${deployName}`,
+        `Team Modeled: ${seats} analysts × ${hrsPerWk} hrs/wk reclaimed = ${annualHrs.toLocaleString()} hrs/yr (~£${annualValue.toLocaleString()}/yr at £65/hr)`,
+        `Indicative Payback: ${paybackStr} · Fixed milestone billing · Zero third-party AI training`,
+        `Next Step: https://sovdash.com/enterprise.html`
+      ].join('\n');
+
       if (estSendBtn) {
         const qs = new URLSearchParams({
           usecase: currentInd.id,
-          scope: `${stage} (${minW}-${maxW} wks, ${conns} connectors, ${docsName}, ${deployName})`
+          scope: `${stage} (${minW}-${maxW} wks, ${conns} connectors, ${seats} seats, ${docsName}, ${deployName})`
         });
         estSendBtn.href = `enterprise.html?${qs.toString()}`;
       }
     }
 
     if (estConnectors) {
-      [estConnectors, estDeploy, estDocs].forEach((el) => el.addEventListener('input', updateEstimator));
+      [estConnectors, estTeam, estHours, estDeploy, estDocs].filter(Boolean).forEach((el) => el.addEventListener('input', updateEstimator));
       updateEstimator();
+    }
+    if (estCopyCfoBtn) {
+      estCopyCfoBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(latestCfoBrief).catch(() => {});
+        estCopyCfoBtn.textContent = '✓ CFO Summary Copied';
+        setTimeout(() => { estCopyCfoBtn.textContent = '📋 Copy CFO Summary'; }, 2200);
+      });
     }
 
     /* ── 90-SECOND WALKTHROUGH MODAL (LOOM-READY OR INTERACTIVE GUIDED TOUR) ── */

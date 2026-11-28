@@ -1216,6 +1216,140 @@
       line-height: 1.6;
     }
 
+    /* ── RESEARCH-BACKED BEFORE / AFTER WORKFLOW COMPARISON SLIDER ── */
+    .ba-card {
+      margin-top: 28px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(8, 12, 24, 0.88);
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+    }
+    .ba-viewport {
+      position: relative;
+      min-height: 248px;
+      display: grid;
+    }
+    .ba-pane {
+      grid-area: 1 / 1;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .ba-pane-after {
+      background: linear-gradient(135deg, rgba(6, 22, 34, 0.96) 0%, rgba(10, 14, 28, 0.98) 100%);
+    }
+    .ba-pane-before {
+      background: linear-gradient(135deg, rgba(24, 12, 18, 0.98) 0%, rgba(12, 13, 22, 0.98) 100%);
+      clip-path: inset(0 calc(100% - var(--ba-pct, 50%)) 0 0);
+      z-index: 2;
+    }
+    .ba-pane-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .ba-item {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .ba-item-k {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .ba-item p {
+      font-size: 11px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      margin: 0;
+    }
+    .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--ba-pct, 50%);
+      width: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.7);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #040814;
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.45);
+    }
+    .ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 5;
+    }
+    .ba-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(4, 7, 15, 0.94);
+      font-size: 9.5px;
+      color: #94a3b8;
+    }
+    .arch-flow-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 9.5px;
+      color: #cbd5e1;
+    }
+    .arch-flow-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      background: rgba(0, 245, 255, 0.06);
+      font-weight: 700;
+    }
+    .est-btn-stack {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 760px) {
+      .ba-pane-grid { grid-template-columns: 1fr; }
+      .ba-pane { padding: 18px 16px; }
+    }
+
     /* ── 3-STAGE ENGAGEMENT MODELS ── */
     .sol-3col {
       display: grid;
@@ -1731,6 +1865,76 @@
     </div>
   </section>
 
+  <!-- CONCISE BEFORE / AFTER INTERACTIVE WORKFLOW SLIDER -->
+  <section class="sol-band sol-reveal" id="comparison" style="padding-top:34px;padding-bottom:34px;">
+    <div class="sol-inner">
+      <div class="section-header" style="max-width:740px;margin:0 auto;text-align:center;">
+        <div class="section-badge" style="border-color:rgba(0,245,255,0.34);color:var(--cyan);background:rgba(0,245,255,0.06);">
+          ⬡ Drag To Compare · Operational Impact
+        </div>
+        <h2 style="font-size:clamp(22px,3.2vw,36px);font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:-0.03em;margin-top:12px;line-height:1.1;">
+          Fragmented Tabs vs. <span style="color:var(--cyan);">Unified Sovereign Command.</span>
+        </h2>
+      </div>
+
+      <div class="ba-card" id="ba-compare-card" style="--ba-pct:50%;">
+        <div class="ba-viewport">
+          <!-- RIGHT / AFTER LAYER -->
+          <div class="ba-pane ba-pane-after">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:9.5px;font-weight:800;letter-spacing:0.14em;color:#10b981;text-transform:uppercase;">✓ AFTER · PRIVATE SOVEREIGN 3D WORKSPACE</span>
+              <span style="font-size:9.5px;color:var(--cyan);font-weight:700;">&lt; 2.5s Verified Synthesis · 0% Phantom Citations</span>
+            </div>
+            <div class="ba-pane-grid">
+              <div class="ba-item" style="border-color:rgba(16,185,129,0.28);">
+                <div class="ba-item-k" style="color:#10b981;">1 Unified 3D Globe</div>
+                <p>Private ERP, sites, corridors, weather &amp; risk feeds synchronized in one 60fps browser view.</p>
+              </div>
+              <div class="ba-item" style="border-color:rgba(0,245,255,0.28);">
+                <div class="ba-item-k" style="color:var(--cyan);">Citation-Locked RAG AI</div>
+                <p>Every answer locks to clickable <code>[1][2]</code> passages inside your VPC with automated grounding checks.</p>
+              </div>
+              <div class="ba-item" style="border-color:rgba(179,102,255,0.28);">
+                <div class="ba-item-k" style="color:#d8b4fe;">Instant Audit Exports</div>
+                <p>Export executive memos, CSV tables, and source provenance bundles in a single click.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEFT / BEFORE LAYER (CLIPPED BY SLIDER) -->
+          <div class="ba-pane ba-pane-before">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:9.5px;font-weight:800;letter-spacing:0.14em;color:#f43f5e;text-transform:uppercase;">✕ BEFORE · MANUAL TABS &amp; UNVERIFIED AI</span>
+              <span style="font-size:9.5px;color:#fb7185;font-weight:700;">4–6 hrs Per Incident Brief · High Hallucination Risk</span>
+            </div>
+            <div class="ba-pane-grid">
+              <div class="ba-item" style="border-color:rgba(244,63,94,0.25);">
+                <div class="ba-item-k" style="color:#fb7185;">7+ Siloed Portals</div>
+                <p>Analysts bounce between spreadsheets, PDF folders, alert emails, and static maps to piece together context.</p>
+              </div>
+              <div class="ba-item" style="border-color:rgba(244,63,94,0.25);">
+                <div class="ba-item-k" style="color:#fb7185;">Generic Chatbots</div>
+                <p>Public LLMs cannot read sealed internal files safely and silently fabricate clauses or figures.</p>
+              </div>
+              <div class="ba-item" style="border-color:rgba(244,63,94,0.25);">
+                <div class="ba-item-k" style="color:#fb7185;">Slow Escalation</div>
+                <p>Decision-makers wait hours for manual slide decks while regional disruptions compound exposure.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ba-divider" aria-hidden="true"><div class="ba-handle">↔</div></div>
+          <input type="range" id="ba-slider-input" class="ba-range" min="8" max="92" value="50" aria-label="Drag to compare manual workflow before Sovereign versus private Sovereign workspace after" />
+        </div>
+        <div class="ba-bar">
+          <span>← Drag left to reveal <strong style="color:#10b981;">After (Sovereign)</strong></span>
+          <span id="ba-pct-label" style="color:var(--cyan);font-weight:800;">50% SPLIT</span>
+          <span>Drag right to inspect <strong style="color:#fb7185;">Before (Legacy)</strong> →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- PRIVATE DEPLOYMENT & SECURITY ARCHITECTURE SWITCHER -->
   <section class="sol-band sol-reveal" id="architecture">
     <div class="sol-inner">
@@ -2082,12 +2286,20 @@
         </p>
       </div>
 
-      <!-- Interactive Scope Estimator -->
+      <!-- Interactive Multi-Slider Scope & ROI Value Calculator -->
       <div class="est-card">
         <div class="est-controls">
           <div class="est-field">
             <label for="est-connectors"><span>Live Data Connectors / APIs</span><b id="est-connectors-val">3 Sources</b></label>
             <input type="range" id="est-connectors" class="est-range" min="1" max="10" value="3" />
+          </div>
+          <div class="est-field">
+            <label for="est-team"><span>Analysts &amp; Decision-Makers</span><b id="est-team-val">12 Seats</b></label>
+            <input type="range" id="est-team" class="est-range" min="3" max="100" step="1" value="12" />
+          </div>
+          <div class="est-field">
+            <label for="est-hours"><span>Weekly Research Hours Saved / Analyst</span><b id="est-hours-val">5 hrs/wk</b></label>
+            <input type="range" id="est-hours" class="est-range" min="2" max="12" step="1" value="5" />
           </div>
           <div class="est-field">
             <label for="est-docs"><span>Private RAG Document / Database Corpus</span></label>
@@ -2108,7 +2320,7 @@
         </div>
 
         <div class="est-output">
-          <div class="est-out-kicker">Recommended Starting Track</div>
+          <div class="est-out-kicker">Recommended Track &amp; Modeled ROI</div>
           <div class="est-out-stage" id="est-stage">Dedicated VPC Pilot → Production</div>
           <div class="est-metrics-row">
             <div class="est-metric">
@@ -2119,11 +2331,27 @@
               <span>Indicative Scope</span>
               <strong id="est-budget">£7,500 – £18,000</strong>
             </div>
+            <div class="est-metric">
+              <span>Analyst Hours / Yr</span>
+              <strong id="est-hrs-yr" style="color:#10b981;">2,880 hrs</strong>
+            </div>
+            <div class="est-metric">
+              <span>Est. Payback</span>
+              <strong id="est-payback" style="color:#d8b4fe;">~1.0 Mo</strong>
+            </div>
           </div>
           <div class="est-summary" id="est-summary"></div>
-          <a href="enterprise.html" id="est-send-btn" class="btn-primary" style="width:100%;justify-content:center;padding:13px 16px;font-size:10.5px;">
-            Send This Exact Scope to Avi →
-          </a>
+          <div style="font-size:9.5px;color:#64748b;line-height:1.45;">
+            ROI benchmarked conservatively at £65/hr blended senior analyst time across 48 working weeks/yr.
+          </div>
+          <div class="est-btn-stack">
+            <a href="enterprise.html" id="est-send-btn" class="btn-primary" style="flex:1;justify-content:center;padding:12px 14px;font-size:10.5px;">
+              Send Exact Scope to Avi →
+            </a>
+            <button type="button" id="est-copy-cfo" class="btn-secondary" style="padding:12px 14px;font-size:10px;">
+              📋 Copy CFO Summary
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2244,11 +2472,11 @@
     </div>
   </footer>
 
-  <script src="js/world-coastlines.js?v=20261128c" defer></script>
-  <script src="js/solutions-lab.js?v=20261128c" defer></script>
-  <script src="js/nav.js?v=20261128c" defer></script>
-  <script src="js/transitions.js?v=20261128c" defer></script>
-  <script src="js/cursor-trail.js?v=20261128c" defer></script>
+  <script src="js/world-coastlines.js?v=20261128f" defer></script>
+  <script src="js/solutions-lab.js?v=20261128f" defer></script>
+  <script src="js/nav.js?v=20261128f" defer></script>
+  <script src="js/transitions.js?v=20261128f" defer></script>
+  <script src="js/cursor-trail.js?v=20261128f" defer></script>
 
 </body>
 
