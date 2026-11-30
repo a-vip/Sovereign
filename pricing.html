@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pricing &amp; Plans | Sovereign — Global Intelligence Platform</title>
-  <meta name="description" content="Transparent 3 + 1 plans for Sovereign Dash: Explorer ($0), Pro Analyst ($29/mo solo), Team & API ($129/mo for 5 seats, 25,000 API/MCP calls & Private RAG Lite), plus bespoke Enterprise Custom builds." />
+  <meta name="description" content="Transparent plans built to scale: Explorer ($0), Pro Analyst ($29/mo solo), Team & API ($129/mo for 5 seats, 25,000 API/MCP calls & Team Document RAG), plus bespoke Enterprise Custom builds." />
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%2300f5ff%22>⬡</text></svg>" />
 
@@ -12,16 +12,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/base.css?v=20261130a" />
-  <link rel="stylesheet" href="css/nav.css?v=20261130a" />
-  <link rel="stylesheet" href="css/components.css?v=20261130a" />
-  <link rel="stylesheet" href="css/footer.css?v=20261130a" />
-  <link rel="stylesheet" href="css/animations.css?v=20261130a" />
-  <link rel="stylesheet" href="css/transitions.css?v=20261130a" />
+  <link rel="stylesheet" href="css/base.css?v=20261130b" />
+  <link rel="stylesheet" href="css/nav.css?v=20261130b" />
+  <link rel="stylesheet" href="css/components.css?v=20261130b" />
+  <link rel="stylesheet" href="css/footer.css?v=20261130b" />
+  <link rel="stylesheet" href="css/animations.css?v=20261130b" />
+  <link rel="stylesheet" href="css/transitions.css?v=20261130b" />
 
   <style>
     .pricing-header {
-      padding: 86px 40px 36px;
+      padding: 82px 40px 32px;
       text-align: center;
       position: relative;
       z-index: 10;
@@ -35,7 +35,7 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       padding: 5px;
-      margin-top: 26px;
+      margin-top: 24px;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
@@ -75,7 +75,7 @@
 
     .pricing-scope-label {
       max-width: 1200px;
-      margin: 8px auto 16px;
+      margin: 6px auto 16px;
       padding: 0 40px;
       display: flex;
       justify-content: space-between;
@@ -91,10 +91,10 @@
       z-index: 10;
     }
 
-    /* TOP 3 SELF-SERVE PLANS GRID */
+    /* TOP 3 SELF-SERVE PLANS GRID — SINGLE FOCAL HIGHLIGHT ON PRO ANALYST */
     .plans-grid-3 {
       max-width: 1200px;
-      margin: 0 auto 32px;
+      margin: 0 auto 24px;
       padding: 0 40px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -106,30 +106,35 @@
 
     .plan-card {
       background: linear-gradient(180deg, rgba(13, 18, 32, 0.9), rgba(8, 12, 22, 0.94));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 20px;
-      padding: 32px 26px;
+      padding: 30px 26px 26px;
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      transition: transform 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
     }
 
     .plan-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
       border-color: rgba(255, 255, 255, 0.18);
     }
 
+    /* Single highlighted anchor card */
     .plan-card.popular {
-      border-color: rgba(0, 245, 255, 0.48);
-      background: linear-gradient(165deg, rgba(0, 245, 255, 0.075), rgba(10, 14, 26, 0.96) 46%);
-      box-shadow: 0 18px 46px rgba(0, 245, 255, 0.09);
+      border-color: rgba(0, 245, 255, 0.56);
+      background: linear-gradient(165deg, rgba(0, 245, 255, 0.085), rgba(10, 14, 26, 0.96) 46%);
+      box-shadow: 0 18px 50px rgba(0, 245, 255, 0.12);
     }
 
+    /* Clean, authoritative Team & API card without competing glow/ribbon */
     .plan-card.team-tier {
-      border-color: rgba(16, 185, 129, 0.5);
-      background: linear-gradient(165deg, rgba(16, 185, 129, 0.085), rgba(10, 14, 26, 0.96) 48%);
-      box-shadow: 0 18px 48px rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.26);
+      background: linear-gradient(180deg, rgba(14, 21, 34, 0.92), rgba(8, 13, 22, 0.95));
+    }
+
+    .plan-card.team-tier:hover {
+      border-color: rgba(52, 211, 153, 0.45);
     }
 
     .card-ribbon {
@@ -144,23 +149,22 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       white-space: nowrap;
-    }
-
-    .card-ribbon.cyan {
       background: var(--cyan);
       color: #030712;
-      box-shadow: 0 0 18px rgba(0, 245, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.48);
     }
 
-    .card-ribbon.emerald {
-      background: #10b981;
-      color: #030712;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+    .plan-eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     .plan-badge {
       display: inline-block;
-      align-self: flex-start;
       font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.13em;
@@ -170,7 +174,6 @@
       padding: 5px 10px;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 16px;
     }
 
     .plan-card.popular .plan-badge {
@@ -181,8 +184,16 @@
 
     .plan-card.team-tier .plan-badge {
       color: #34d399;
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.34);
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(52, 211, 153, 0.26);
+    }
+
+    .eyebrow-muted {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #64748b;
     }
 
     .plan-price-wrap {
@@ -213,31 +224,39 @@
       color: #34d399;
       font-weight: 700;
       min-height: 18px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .plan-subnote.muted {
-      color: #64748b;
+      color: #7c8da5;
       font-weight: 600;
     }
 
     .plan-desc {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #94a3b8;
-      line-height: 1.65;
-      margin-bottom: 20px;
-      padding-bottom: 18px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      min-height: 62px;
+      min-height: 54px;
+    }
+
+    .plan-includes-lead {
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+      margin-bottom: 11px;
     }
 
     .plan-features {
       list-style: none;
-      margin: 0 0 26px;
+      margin: 0 0 24px;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       flex: 1;
     }
 
@@ -247,7 +266,7 @@
       gap: 9px;
       font-size: 11.5px;
       color: #e2e8f0;
-      line-height: 1.5;
+      line-height: 1.48;
     }
 
     .plan-features li.disabled {
@@ -264,6 +283,36 @@
     .plan-card.team-tier .feat-icon { color: #34d399; }
     .plan-card:not(.popular):not(.team-tier) .feat-icon { color: #38bdf8; }
     .plan-features li.disabled .feat-icon { color: #475569; }
+
+    .beta-pill {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fbbf24;
+    }
+
+    .ea-pill {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: #34d399;
+    }
 
     .plan-cta {
       width: 100%;
@@ -297,33 +346,77 @@
     }
 
     .cta-cyan {
-      background: rgba(0, 245, 255, 0.15);
-      border: 1px solid rgba(0, 245, 255, 0.52);
+      background: rgba(0, 245, 255, 0.16);
+      border: 1px solid rgba(0, 245, 255, 0.56);
       color: var(--cyan);
-      box-shadow: 0 0 22px rgba(0, 245, 255, 0.15);
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.16);
     }
     .cta-cyan:hover {
-      background: rgba(0, 245, 255, 0.24);
-      box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+      background: rgba(0, 245, 255, 0.25);
+      box-shadow: 0 0 30px rgba(0, 245, 255, 0.32);
       transform: translateY(-1px);
     }
 
     .cta-emerald {
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.56);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.44);
       color: #34d399;
-      box-shadow: 0 0 24px rgba(16, 185, 129, 0.16);
     }
     .cta-emerald:hover {
-      background: rgba(16, 185, 129, 0.28);
-      box-shadow: 0 0 34px rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(52, 211, 153, 0.65);
       transform: translateY(-1px);
+    }
+
+    /* TRANSPARENT QUOTAS STRIP — GROUPED DIRECTLY BELOW SELF-SERVE CARDS */
+    .quotas-strip-wrap {
+      max-width: 1200px;
+      margin: 0 auto 44px;
+      padding: 0 40px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .quotas-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .quota-card {
+      background: rgba(10, 14, 26, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quota-kicker {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    .quota-val {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .quota-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.48;
     }
 
     /* STANDALONE FULL-WIDTH 4TH TIER: ENTERPRISE CUSTOM BANNER */
     .enterprise-divider {
       max-width: 1200px;
-      margin: 12px auto 16px;
+      margin: 8px auto 16px;
       padding: 0 40px;
       display: flex;
       align-items: center;
@@ -337,7 +430,7 @@
       content: '';
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.35), transparent);
+      background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.38), transparent);
     }
 
     .enterprise-divider span {
@@ -351,20 +444,20 @@
 
     .enterprise-banner-wrap {
       max-width: 1200px;
-      margin: 0 auto 56px;
+      margin: 0 auto 68px;
       padding: 0 40px;
       position: relative;
       z-index: 10;
     }
 
     .enterprise-banner {
-      background: linear-gradient(125deg, rgba(139, 92, 246, 0.12), rgba(10, 14, 28, 0.96) 44%, rgba(0, 245, 255, 0.06));
+      background: linear-gradient(125deg, rgba(139, 92, 246, 0.12), rgba(10, 14, 28, 0.96) 44%, rgba(0, 245, 255, 0.05));
       border: 1px solid rgba(167, 139, 250, 0.44);
       border-radius: 22px;
-      padding: 36px 38px;
+      padding: 34px 36px;
       display: grid;
       grid-template-columns: 1.55fr 0.85fr;
-      gap: 36px;
+      gap: 34px;
       align-items: center;
       box-shadow: 0 22px 60px rgba(139, 92, 246, 0.12);
     }
@@ -411,7 +504,7 @@
       font-size: 12.5px;
       color: #cbd5e1;
       line-height: 1.7;
-      margin: 0 0 22px;
+      margin: 0 0 20px;
       max-width: 680px;
     }
 
@@ -443,10 +536,10 @@
       background: rgba(6, 9, 19, 0.72);
       border: 1px solid rgba(167, 139, 250, 0.25);
       border-radius: 16px;
-      padding: 26px 24px;
+      padding: 24px 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .ent-price-tag {
@@ -474,52 +567,7 @@
       box-shadow: 0 0 32px rgba(139, 92, 246, 0.34);
     }
 
-    /* TRANSPARENT QUOTAS & RATE LIMITS STRIP */
-    .quotas-strip-wrap {
-      max-width: 1200px;
-      margin: 0 auto 64px;
-      padding: 0 40px;
-      position: relative;
-      z-index: 10;
-    }
-
-    .quotas-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    .quota-card {
-      background: rgba(10, 14, 26, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 18px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .quota-kicker {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #64748b;
-    }
-
-    .quota-val {
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .quota-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.5;
-    }
-
-    /* COMPARISON MATRIX */
+    /* COMPARISON MATRIX — HIGH-CONTRAST NEUTRAL BODY TEXT + ACCENT METRICS ONLY */
     .matrix-section {
       max-width: 1200px;
       margin: 0 auto 76px;
@@ -533,7 +581,7 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 18px;
       overflow-x: auto;
-      margin-top: 28px;
+      margin-top: 26px;
     }
 
     table.matrix {
@@ -548,7 +596,8 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 11.5px;
       vertical-align: top;
-      line-height: 1.55;
+      line-height: 1.58;
+      color: #cbd5e1;
     }
 
     table.matrix th {
@@ -557,19 +606,22 @@
       letter-spacing: 0.11em;
       text-transform: uppercase;
       color: #94a3b8;
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(255, 255, 255, 0.028);
     }
 
     table.matrix td:first-child {
-      color: #fff;
+      color: #f8fafc;
       font-weight: 700;
       width: 19%;
     }
 
     table.matrix tr:last-child td { border-bottom: none; }
-    .m-cyan { color: var(--cyan); font-weight: 700; }
-    .m-green { color: #34d399; font-weight: 700; }
-    .m-ent { color: #c4b5fd; font-weight: 700; }
+
+    /* Accents reserved for key quota figures & checkmarks only */
+    .k-cyan { color: var(--cyan); font-weight: 700; }
+    .k-green { color: #34d399; font-weight: 700; }
+    .k-ent { color: #c4b5fd; font-weight: 700; }
+    .m-body { color: #e2e8f0; }
     .m-dim { color: #94a3b8; }
 
     /* FAQ */
@@ -630,7 +682,7 @@
       display: none;
       padding: 0 22px 20px;
       font-size: 12px;
-      color: #94a3b8;
+      color: #cbd5e1;
       line-height: 1.75;
     }
 
@@ -643,7 +695,7 @@
     }
 
     @media (max-width: 680px) {
-      .pricing-header { padding: 64px 20px 28px; }
+      .pricing-header { padding: 64px 20px 26px; }
       .pricing-scope-label, .plans-grid-3, .enterprise-divider, .enterprise-banner-wrap, .quotas-strip-wrap, .matrix-section, .faq-section { padding-left: 18px; padding-right: 18px; }
       .ent-features-grid { grid-template-columns: 1fr; }
       .quotas-strip { grid-template-columns: 1fr; }
@@ -661,11 +713,11 @@
     <span class="ticker-inner">
       EXPLORER $0 FOREVER &nbsp;•&nbsp;
       PRO ANALYST $29/MO SOLO &nbsp;•&nbsp;
-      TEAM &amp; API $129/MO (5 SEATS · 25,000 API/MCP CALLS · PRIVATE RAG LITE) &nbsp;•&nbsp;
+      TEAM &amp; API $129/MO (5 SEATS · 25,000 API/MCP CALLS · TEAM DOCUMENT RAG) &nbsp;•&nbsp;
       SAVE 20% WITH ANNUAL BILLING &nbsp;•&nbsp;
       BESPOKE ENTERPRISE VPC &amp; ON-PREMISE BUILDS &nbsp;•&nbsp;
       EXPLORER $0 FOREVER &nbsp;•&nbsp;
-      TEAM &amp; API $129/MO (5 SEATS · 25,000 API/MCP CALLS · PRIVATE RAG LITE) &nbsp;•&nbsp;
+      TEAM &amp; API $129/MO (5 SEATS · 25,000 API/MCP CALLS · TEAM DOCUMENT RAG) &nbsp;•&nbsp;
     </span>
   </div>
 </div>
@@ -710,9 +762,9 @@
 <!-- PRICING HEADER -->
 <header class="pricing-header">
   <div class="section-badge">⬡ Self-Serve SaaS + Bespoke Enterprise Engineering</div>
-  <h2 style="font-size: clamp(32px, 5vw, 54px);">Transparent Plans. Predictable Quotas.</h2>
-  <p class="section-desc" style="margin: 12px auto 0; max-width: 660px; color: #94a3b8;">
-    Start free on <strong>app.sovdash.com</strong>, upgrade to solo <strong>Pro Analyst</strong>, scale with <strong>Team &amp; API</strong> for shared seats, Private RAG Lite, webhooks &amp; MCP agents — or commission a bespoke <strong>Enterprise Custom</strong> build below.
+  <h2 style="font-size: clamp(32px, 5vw, 54px);">Transparent Plans. Built to Scale.</h2>
+  <p class="section-desc" style="margin: 12px auto 0; max-width: 670px; color: #94a3b8;">
+    Start free on <strong>app.sovdash.com</strong>, upgrade to solo <strong>Pro Analyst</strong> with predictable monthly quotas, scale with <strong>Team &amp; API</strong> for shared seats, Team Document RAG, webhooks &amp; MCP — or commission a bespoke <strong>Enterprise Custom</strong> build below.
   </p>
 
   <!-- Monthly / Annual Billing Toggle (20% Off Annual) -->
@@ -727,27 +779,30 @@
   <span style="color:#94a3b8;">INSTANT LICENSE KEY PROVISIONING · CANCEL ANYTIME</span>
 </div>
 
-<!-- TOP 3-COLUMN SELF-SERVE PLANS -->
+<!-- TOP 3-COLUMN SELF-SERVE PLANS (BALANCED HEIGHTS · SINGLE HIGHLIGHTED ANCHOR) -->
 <section class="plans-grid-3" aria-label="Self-serve Sovereign Dash plans">
   <!-- TIER 1: EXPLORER -->
   <div class="plan-card" id="explorer">
-    <div class="plan-badge">Explorer · Public</div>
+    <div class="plan-eyebrow-row">
+      <span class="plan-badge">Explorer · Public</span>
+      <span class="eyebrow-muted">1 Seat</span>
+    </div>
     <div class="plan-price-wrap">
       <span class="plan-price">$0</span>
       <span class="plan-period">/ forever</span>
     </div>
-    <div class="plan-subnote muted">1 seat · Personal exploration license</div>
+    <div class="plan-subnote muted">Personal exploration license</div>
     <p class="plan-desc">
-      Open access to explore Sovereign Dash&apos;s interactive 3D/2D map, 60+ Jurisdiction Observatory, and starter Ask SovDash AI queries.
+      Open access to explore Sovereign Dash&apos;s interactive 3D/2D map, 60+ Jurisdiction Observatory, and starter Ask SovDash AI.
     </p>
 
     <ul class="plan-features">
       <li><span class="feat-icon">✓</span><span>Interactive 3D Vector &amp; 2D Equal Earth map</span></li>
       <li><span class="feat-icon">✓</span><span>Core live OSINT feeds (S1–S3 · 21-day window)</span></li>
-      <li><span class="feat-icon">✓</span><span>60+ jurisdiction AI Policy Observatory &amp; Whitepaper</span></li>
-      <li><span class="feat-icon">✓</span><span><strong>10 Ask SovDash AI queries / month</strong> (free account)</span></li>
+      <li><span class="feat-icon">✓</span><span>60+ jurisdiction Observatory &amp; Whitepaper</span></li>
+      <li><span class="feat-icon">✓</span><span><strong>10 Ask SovDash AI queries / mo</strong> (free account)</span></li>
       <li class="disabled"><span class="feat-icon">✕</span><span>Saved watchlists, email or webhook alerts</span></li>
-      <li class="disabled"><span class="feat-icon">✕</span><span>CSV/JSON exports, REST/GeoJSON API &amp; MCP server</span></li>
+      <li class="disabled"><span class="feat-icon">✕</span><span>CSV/JSON exports, REST/GeoJSON API &amp; MCP</span></li>
     </ul>
 
     <a href="https://app.sovdash.com/" target="_blank" class="plan-cta cta-outline">
@@ -755,27 +810,29 @@
     </a>
   </div>
 
-  <!-- TIER 2: PRO ANALYST (SOLO ONLY) -->
+  <!-- TIER 2: PRO ANALYST (SINGLE HIGHLIGHTED CONVERSION ANCHOR) -->
   <div class="plan-card popular" id="pro">
-    <div class="card-ribbon cyan">Most Popular · Solo</div>
-    <div class="plan-badge">Pro Analyst · 1 Seat</div>
+    <div class="card-ribbon">Most Popular · Solo</div>
+    <div class="plan-eyebrow-row">
+      <span class="plan-badge">Pro Analyst · 1 Seat</span>
+      <span class="eyebrow-muted" style="color:var(--cyan);">Individual</span>
+    </div>
     <div class="plan-price-wrap">
       <span class="plan-price" id="pro-price">$29</span>
       <span class="plan-period" id="pro-period">/ month</span>
     </div>
-    <div class="plan-subnote" id="pro-subnote">Billed monthly · Strictly 1 solo analyst seat</div>
+    <div class="plan-subnote muted" id="pro-subnote">Billed monthly · Strictly 1 solo analyst seat</div>
     <p class="plan-desc">
-      Built for solo analysts, researchers, and journalists needing real-time S1–S5 intelligence, email alerts, and manual data exports.
+      Built for solo analysts, researchers, and journalists needing real-time S1–S5 intelligence, email alerts, and manual exports.
     </p>
 
     <ul class="plan-features">
       <li><span class="feat-icon">✓</span><span><strong>250 citation-verified Ask SovDash AI queries / mo</strong></span></li>
-      <li><span class="feat-icon">✓</span><span>Full <strong>S1–S5 real-time signals</strong> &amp; custom filters (<strong>90-day window</strong>)</span></li>
-      <li><span class="feat-icon">✓</span><span><strong>Email alerts</strong> for up to <strong>5 saved watchlists</strong></span></li>
+      <li><span class="feat-icon">✓</span><span>Full <strong>S1–S5 real-time signals</strong> &amp; filters (90-day window)</span></li>
+      <li><span class="feat-icon">✓</span><span><strong>Email alerts</strong> for up to 5 saved watchlists</span></li>
       <li><span class="feat-icon">✓</span><span><strong>Manual CSV &amp; JSON exports</strong> inside dashboard</span></li>
       <li><span class="feat-icon">✓</span><span>Full Legal Diff Matrix &amp; Compute Atlas (current view)</span></li>
-      <li><span class="feat-icon">✓</span><span>Individual &amp; internal research license</span></li>
-      <li class="disabled"><span class="feat-icon">✕</span><span>Multi-seat workspace, webhooks, REST/MCP API &amp; Private RAG Lite</span></li>
+      <li class="disabled"><span class="feat-icon">✕</span><span>Team seats, webhooks, REST/MCP API &amp; Document RAG</span></li>
     </ul>
 
     <button type="button" id="btn-acquire-pro" class="plan-cta cta-cyan">
@@ -783,32 +840,60 @@
     </button>
   </div>
 
-  <!-- TIER 3: TEAM & API -->
+  <!-- TIER 3: TEAM & API (TIGHTENED NET-NEW LIST · MUTED INLINE EYEBROW) -->
   <div class="plan-card team-tier" id="team">
-    <div class="card-ribbon emerald">Teams, Automation &amp; API</div>
-    <div class="plan-badge">Team &amp; API · 5 Seats</div>
+    <div class="plan-eyebrow-row">
+      <span class="plan-badge">Team &amp; API · 5 Seats</span>
+      <span class="eyebrow-muted">Teams &amp; Developers</span>
+    </div>
     <div class="plan-price-wrap">
       <span class="plan-price" id="team-price">$129</span>
       <span class="plan-period" id="team-period">/ month</span>
     </div>
-    <div class="plan-subnote" id="team-subnote">5 seats included · +$25/mo per extra seat</div>
+    <div class="plan-subnote muted" id="team-subnote">5 seats included · +$25/mo per extra seat</div>
     <p class="plan-desc">
-      Designed for consulting desks, legal/compliance teams, newsrooms, and developers automating intelligence feeds and AI agents.
+      For consulting desks, legal/compliance teams, newsrooms, and developers automating intelligence feeds and AI agents.
     </p>
 
+    <div class="plan-includes-lead">Everything in Pro Analyst, plus:</div>
     <ul class="plan-features">
-      <li><span class="feat-icon">✓</span><span><strong>5 seats included</strong> (<span id="team-extra-seat-rate">+$25/extra</span>) · Shared watchlists &amp; saved map views</span></li>
-      <li><span class="feat-icon">✓</span><span><strong>2,000 pooled Ask SovDash AI queries / mo</strong> + top-up packs</span></li>
-      <li><span class="feat-icon">✓</span><span><strong>Scoped Private RAG Lite</strong>: upload up to <strong>25 internal PDFs / policy drafts</strong></span></li>
-      <li><span class="feat-icon">✓</span><span><strong>Metered REST &amp; GeoJSON API (25,000 req/mo)</strong> + <strong>Authenticated MCP Server</strong> (Claude / Cursor / AI agents)</span></li>
-      <li><span class="feat-icon">✓</span><span><strong>25+ watchlists</strong>, polygon geofences, <strong>Slack / Teams / Zapier webhooks</strong> &amp; scheduled PDF/MD digests</span></li>
-      <li><span class="feat-icon">✓</span><span>Full historical archive, <strong>Legal Diff version history</strong> &amp; <strong>1-Click Citation Audit Packs</strong></span></li>
-      <li><span class="feat-icon">✓</span><span><strong>Commercial &amp; Client-Reporting License</strong> (clean unbranded / co-branded exports)</span></li>
+      <li><span class="feat-icon">✓</span><span><strong>5 seats</strong> (<span id="team-extra-seat-rate">+$25/extra</span>) · Shared workspace &amp; views</span></li>
+      <li><span class="feat-icon">✓</span><span><strong>2,000 pooled AI queries/mo</strong> · <strong>Team Document RAG</strong> (25 PDFs)</span></li>
+      <li><span class="feat-icon">✓</span><span><strong>25,000 req/mo</strong> REST &amp; GeoJSON API + MCP Server <span class="ea-pill">EARLY ACCESS</span></span></li>
+      <li><span class="feat-icon">✓</span><span><strong>25+ watchlists</strong>, polygon geofences &amp; Slack / Teams / Zapier webhooks</span></li>
+      <li><span class="feat-icon">✓</span><span>Scheduled PDF/MD digests <span class="beta-pill">BETA</span> &amp; Legal Diff version history</span></li>
+      <li><span class="feat-icon">✓</span><span>Commercial client-reporting license &amp; Citation Audit Packs</span></li>
     </ul>
 
     <button type="button" id="btn-acquire-team" class="plan-cta cta-emerald">
       Start Team &amp; API →
     </button>
+  </div>
+</section>
+
+<!-- TRANSPARENT QUOTAS STRIP — GROUPED WITH SELF-SERVE TIERS ABOVE ENTERPRISE -->
+<section class="quotas-strip-wrap" aria-label="Self-serve monthly rate limits and quotas">
+  <div class="quotas-strip">
+    <div class="quota-card">
+      <span class="quota-kicker">Ask SovDash AI Monthly Quotas</span>
+      <span class="quota-val" style="color:var(--cyan);">10 · 250 · 2,000</span>
+      <span class="quota-sub">Transparent monthly citation-locked RAG allocations across Explorer, Pro Solo, and Team pools.</span>
+    </div>
+    <div class="quota-card">
+      <span class="quota-kicker">Programmatic API &amp; MCP Meter</span>
+      <span class="quota-val" style="color:#34d399;">25,000 req / mo</span>
+      <span class="quota-sub">Included on Team &amp; API with live <code>X-RateLimit-Remaining</code> headers across REST, GeoJSON &amp; MCP.</span>
+    </div>
+    <div class="quota-card">
+      <span class="quota-kicker">Team Document RAG Vault</span>
+      <span class="quota-val" style="color:#fbbf24;">Up to 25 PDFs / Docs</span>
+      <span class="quota-sub">Upload internal policies or drafts in Team &amp; API to cross-reference directly against 60+ global AI laws.</span>
+    </div>
+    <div class="quota-card">
+      <span class="quota-kicker">Historical Signal Depth</span>
+      <span class="quota-val" style="color:#c4b5fd;">21d · 90d · Full Archive</span>
+      <span class="quota-sub">Explorer views 21 days, Pro Solo unlocks 90 days of S1–S5 feeds, and Team &amp; API unlocks the full archive.</span>
+    </div>
   </div>
 </section>
 
@@ -858,33 +943,7 @@
   </div>
 </section>
 
-<!-- VISIBLE RATE LIMITS & QUOTAS STRIP -->
-<section class="quotas-strip-wrap" aria-label="Transparent monthly rate limits and quotas">
-  <div class="quotas-strip">
-    <div class="quota-card">
-      <span class="quota-kicker">Ask SovDash AI Monthly Quotas</span>
-      <span class="quota-val" style="color:var(--cyan);">10 · 250 · 2,000</span>
-      <span class="quota-sub">Hard monthly citation-locked RAG allocations protect response latency across Explorer, Pro Solo, and Team pools.</span>
-    </div>
-    <div class="quota-card">
-      <span class="quota-kicker">Programmatic API &amp; MCP Meter</span>
-      <span class="quota-val" style="color:#34d399;">25,000 req / mo</span>
-      <span class="quota-sub">Included on Team &amp; API with live <code>X-RateLimit-Remaining</code> headers across REST, GeoJSON &amp; MCP calls.</span>
-    </div>
-    <div class="quota-card">
-      <span class="quota-kicker">Private RAG Lite Vault</span>
-      <span class="quota-val" style="color:#fbbf24;">Up to 25 PDFs / Docs</span>
-      <span class="quota-sub">Upload internal policies or drafts in Team &amp; API to cross-reference directly against 60+ global AI laws.</span>
-    </div>
-    <div class="quota-card">
-      <span class="quota-kicker">Historical Signal Depth</span>
-      <span class="quota-val" style="color:#c4b5fd;">21d · 90d · Full Archive</span>
-      <span class="quota-sub">Explorer views 21 days, Pro Solo unlocks 90 days of S1–S5 feeds, and Team &amp; API unlocks the full historical archive.</span>
-    </div>
-  </div>
-</section>
-
-<!-- FULL 4-COLUMN COMPARISON MATRIX -->
+<!-- FULL 4-COLUMN COMPARISON MATRIX (CRISP NEUTRAL COPY + ACCENT METRICS ONLY) -->
 <section class="matrix-section" aria-label="Full 4-tier capability comparison">
   <div style="text-align:center;">
     <div class="section-badge">⬡ Side-by-Side Breakdown</div>
@@ -897,8 +956,8 @@
         <tr>
           <th>Dimension</th>
           <th>Explorer ($0)</th>
-          <th style="color:var(--cyan);">Pro Analyst ($29/mo)</th>
-          <th style="color:#34d399;">Team &amp; API ($129/mo)</th>
+          <th style="color:var(--cyan);" id="th-pro-header">Pro Analyst ($29/mo)</th>
+          <th style="color:#34d399;" id="th-team-header">Team &amp; API ($129/mo)</th>
           <th style="color:#c4b5fd;">Enterprise Custom</th>
         </tr>
       </thead>
@@ -906,65 +965,65 @@
         <tr>
           <td>Target Buyer</td>
           <td class="m-dim">Public, students &amp; casual exploration</td>
-          <td>Solo analysts, researchers &amp; journalists</td>
-          <td class="m-green">Small teams, consultancies, legal/risk desks &amp; developers</td>
-          <td class="m-ent">Mid-market / enterprise ops, compliance &amp; sovereign agencies</td>
+          <td class="m-body">Solo analysts, researchers &amp; journalists</td>
+          <td class="m-body">Small teams, consultancies, legal/risk desks &amp; developers</td>
+          <td class="m-body">Mid-market / enterprise ops, compliance &amp; sovereign agencies</td>
         </tr>
         <tr>
           <td>Seats</td>
           <td class="m-dim">1 seat</td>
-          <td>1 seat (strictly solo)</td>
-          <td class="m-green">5 seats included (+$25/extra) + shared workspace</td>
-          <td class="m-ent">Unlimited / org-wide SSO &amp; RBAC</td>
+          <td class="m-body"><span class="k-cyan">1 seat</span> (strictly solo)</td>
+          <td class="m-body"><span class="k-green">5 seats included</span> (<span id="td-extra-seat">+$25/extra</span>) + shared workspace</td>
+          <td class="m-body"><span class="k-ent">Unlimited</span> / org-wide SSO &amp; RBAC</td>
         </tr>
         <tr>
           <td>Map &amp; Live Signals</td>
           <td class="m-dim">3D/2D map, core feeds (S1–S3 · 21d window)</td>
-          <td class="m-cyan">Full S1–S5 real-time signals &amp; custom filters (90-day window)</td>
-          <td class="m-green">Full S1–S5 + custom polygon geofences + full historical archive</td>
-          <td class="m-ent">Custom-built dashboards, KPI panels &amp; private feeds</td>
+          <td class="m-body"><span class="k-cyan">✓</span> Full S1–S5 real-time signals &amp; filters (<span class="k-cyan">90-day</span> window)</td>
+          <td class="m-body"><span class="k-green">✓</span> Full S1–S5 + custom polygon geofences + <span class="k-green">full historical archive</span></td>
+          <td class="m-body"><span class="k-ent">✓</span> Custom-built dashboards, KPI panels &amp; private feeds</td>
         </tr>
         <tr>
           <td>Observatory &amp; Datasets</td>
           <td class="m-dim">60+ Jurisdiction Observatory &amp; Whitepaper</td>
-          <td class="m-cyan">Full Legal Diff Matrix &amp; Compute Atlas (current view)</td>
-          <td class="m-green">Legal Diff timestamped version history + Compute Atlas bulk access</td>
-          <td class="m-ent">Custom regulatory modules &amp; proprietary datasets</td>
+          <td class="m-body"><span class="k-cyan">✓</span> Full Legal Diff Matrix &amp; Compute Atlas (current view)</td>
+          <td class="m-body"><span class="k-green">✓</span> Legal Diff timestamped version history + Compute Atlas bulk access</td>
+          <td class="m-body"><span class="k-ent">✓</span> Custom regulatory modules &amp; proprietary datasets</td>
         </tr>
         <tr>
           <td>Ask SovDash AI (RAG)</td>
           <td class="m-dim">10 queries / month</td>
-          <td class="m-cyan">250 citation-verified queries / month</td>
-          <td class="m-green">2,000 pooled queries / mo + Private RAG Lite (upload up to 25 PDFs)</td>
-          <td class="m-ent">Private RAG over internal DBs, docs &amp; ERP systems</td>
+          <td class="m-body"><span class="k-cyan">250</span> citation-verified queries / month</td>
+          <td class="m-body"><span class="k-green">2,000 pooled</span> queries / mo + <strong>Team Document RAG</strong> (<span class="k-green">25 PDFs</span>)</td>
+          <td class="m-body"><span class="k-ent">Private AI</span> over internal DBs, docs &amp; ERP systems</td>
         </tr>
         <tr>
           <td>Alerts &amp; Automation</td>
-          <td class="m-dim">None (Dry-run rule tester only)</td>
-          <td class="m-cyan">Email alerts (up to 5 watchlists)</td>
-          <td class="m-green">25+ watchlists, Slack / MS Teams / Zapier webhooks &amp; scheduled PDF/MD digests</td>
-          <td class="m-ent">Custom workflows, incident playbooks &amp; internal triggers</td>
+          <td class="m-dim">Dry-run rule tester only</td>
+          <td class="m-body"><span class="k-cyan">✓</span> Email alerts (up to <span class="k-cyan">5</span> watchlists)</td>
+          <td class="m-body"><span class="k-green">✓</span> <span class="k-green">25+</span> watchlists, Slack / Teams / Zapier webhooks &amp; scheduled digests <span class="beta-pill">BETA</span></td>
+          <td class="m-body"><span class="k-ent">✓</span> Custom workflows, incident playbooks &amp; internal triggers</td>
         </tr>
         <tr>
           <td>Data &amp; Developer Access</td>
-          <td class="m-dim">View-only (15-item public API preview)</td>
-          <td class="m-cyan">Manual CSV / JSON exports inside dashboard</td>
-          <td class="m-green">Metered REST &amp; GeoJSON API (25k req/mo) + Authenticated MCP Server + Citation Audit Packs</td>
-          <td class="m-ent">Unlimited internal APIs + automated ERP / SQL connectors</td>
+          <td class="m-dim">View-only (15-item public preview)</td>
+          <td class="m-body"><span class="k-cyan">✓</span> Manual CSV / JSON exports inside dashboard</td>
+          <td class="m-body"><span class="k-green">✓</span> REST &amp; GeoJSON API (<span class="k-green">25k req/mo</span>) + MCP Server <span class="ea-pill">EARLY ACCESS</span> + Audit Packs</td>
+          <td class="m-body"><span class="k-ent">✓</span> <span class="k-ent">Unlimited</span> internal APIs + automated ERP / SQL connectors</td>
         </tr>
         <tr>
           <td>Deployment &amp; Rights</td>
           <td class="m-dim">Personal exploration</td>
-          <td>Individual / internal research license</td>
-          <td class="m-green">Commercial / client-reporting license (clean unbranded / co-branded exports)</td>
-          <td class="m-ent">Dedicated VPC cloud or air-gapped on-premise + direct architect SLA</td>
+          <td class="m-body">Individual / internal research license</td>
+          <td class="m-body"><span class="k-green">✓</span> Commercial / client-reporting license (clean unbranded / co-branded exports)</td>
+          <td class="m-body"><span class="k-ent">✓</span> Dedicated VPC cloud or air-gapped on-premise + direct architect SLA</td>
         </tr>
         <tr>
           <td>Rate Limits &amp; Quotas</td>
           <td class="m-dim">10 AI / mo · 21d window · 0 watchlists</td>
-          <td class="m-cyan">250 AI / mo · 90d window · 5 email watchlists</td>
-          <td class="m-green">2,000 AI / mo · 25,000 API/MCP req/mo · 25 PDFs · 30 watchlists</td>
-          <td class="m-ent">Dedicated contract SLA &amp; custom compute quotas</td>
+          <td class="m-body"><span class="k-cyan">250 AI / mo</span> · <span class="k-cyan">90d</span> window · <span class="k-cyan">5</span> email watchlists</td>
+          <td class="m-body"><span class="k-green">2,000 AI / mo</span> · <span class="k-green">25,000 API/MCP req/mo</span> · <span class="k-green">25 PDFs</span> · <span class="k-green">30</span> watchlists</td>
+          <td class="m-body"><span class="k-ent">Dedicated contract SLA</span> &amp; custom compute quotas</td>
         </tr>
       </tbody>
     </table>
@@ -985,17 +1044,17 @@
         <span class="faq-icon">+</span>
       </button>
       <div class="faq-a">
-        Pro Analyst ($29/mo, or $23/mo annually) stays intentionally affordable for individual researchers, journalists, and solo analysts who want real-time S1–S5 tracking, 250 monthly Ask SovDash AI queries, 5 email watchlists, and manual CSV/JSON downloads. Team &amp; API ($129/mo, or $103/mo annually) bundles commercial and developer infrastructure: 5 shared seats, 2,000 pooled AI queries, 25,000 metered REST/GeoJSON &amp; MCP agent calls, Slack/Teams/Zapier webhooks, scheduled executive digests, Private RAG Lite, and commercial client-reporting rights.
+        Pro Analyst ($29/mo, or $23/mo annually) stays intentionally affordable for individual researchers, journalists, and solo analysts who want real-time S1–S5 tracking, 250 monthly Ask SovDash AI queries, 5 email watchlists, and manual CSV/JSON downloads. Team &amp; API ($129/mo, or $103/mo annually) bundles commercial and developer infrastructure: 5 shared seats, 2,000 pooled AI queries, 25,000 metered REST/GeoJSON &amp; MCP agent calls, Slack/Teams/Zapier webhooks, scheduled executive digests, Team Document RAG (25 PDFs), and commercial client-reporting rights.
       </div>
     </div>
 
     <div class="faq-item">
       <button type="button" class="faq-q" aria-expanded="false">
-        <span>How does Private RAG Lite (Team &amp; API) differ from Enterprise Custom Private AI?</span>
+        <span>How does Team Document RAG (25 PDFs) differ from Enterprise Custom Private AI?</span>
         <span class="faq-icon">+</span>
       </button>
       <div class="faq-a">
-        Private RAG Lite inside Team &amp; API lets your workspace upload up to 25 internal PDFs, Markdown files, or policy drafts and cross-reference them directly against Sovereign&apos;s 60+ national AI statutes inside Ask SovDash AI. Enterprise Custom connects directly to live internal SQL databases, SharePoint/Confluence repositories, ERP streams, and thousands of documents inside your dedicated VPC cloud or air-gapped on-premise infrastructure with SSO/RBAC.
+        Team Document RAG inside Team &amp; API lets your workspace upload up to 25 internal PDFs, Markdown files, or policy drafts and cross-reference them directly against Sovereign&apos;s 60+ national AI statutes inside Ask SovDash AI. Enterprise Custom connects directly to live internal SQL databases, SharePoint/Confluence repositories, ERP streams, and thousands of documents inside your dedicated VPC cloud or air-gapped on-premise infrastructure with SSO/RBAC.
       </div>
     </div>
 
@@ -1005,7 +1064,7 @@
         <span class="faq-icon">+</span>
       </button>
       <div class="faq-a">
-        Every Team &amp; API license key authenticates directly against <code>https://app.sovdash.com/api/mcp</code> (Streamable HTTP JSON-RPC 2.0). Paste the 6-line JSON block from your Team Hub into Claude Desktop, Cursor, or your agent orchestrator to expose <code>search_live_signals</code>, <code>get_jurisdiction_profile</code>, <code>compare_legal_diff</code>, and <code>ask_sovdash_rag</code> — cleanly metered against your 25,000 req/mo API pool.
+        Every Team &amp; API license key authenticates directly against <code>https://app.sovdash.com/api/mcp</code> (Streamable HTTP JSON-RPC 2.0, currently in Early Access). Paste the 6-line JSON block from your Team Hub into Claude Desktop, Cursor, or your agent orchestrator to expose <code>search_live_signals</code>, <code>get_jurisdiction_profile</code>, <code>compare_legal_diff</code>, and <code>ask_sovdash_rag</code> — cleanly metered against your 25,000 req/mo API pool.
       </div>
     </div>
 
@@ -1015,7 +1074,7 @@
         <span class="faq-icon">+</span>
       </button>
       <div class="faq-a">
-        Yes. Team &amp; API includes 5 seats out of the box, and you can add extra seats directly at checkout for +$25/month per seat ($20/month billed annually). All seats share your pooled 2,000 monthly Ask SovDash AI queries, shared watchlists, saved map views, and 25-doc Private RAG Lite vault.
+        Yes. Team &amp; API includes 5 seats out of the box, and you can add extra seats directly at checkout for +$25/month per seat ($20/month billed annually). All seats share your pooled 2,000 monthly Ask SovDash AI queries, shared watchlists, saved map views, and 25-doc Team Document RAG vault.
       </div>
     </div>
 
@@ -1055,9 +1114,9 @@
   </div>
 </footer>
 
-<script src="js/nav.js?v=20261130a" defer></script>
-<script src="js/transitions.js?v=20261130a" defer></script>
-<script src="js/cursor-trail.js?v=20261130a" defer></script>
+<script src="js/nav.js?v=20261130b" defer></script>
+<script src="js/transitions.js?v=20261130b" defer></script>
+<script src="js/cursor-trail.js?v=20261130b" defer></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const btnMonthly = document.getElementById('btn-monthly');
@@ -1068,6 +1127,10 @@
     const teamPrice = document.getElementById('team-price');
     const teamPeriod = document.getElementById('team-period');
     const teamSubnote = document.getElementById('team-subnote');
+    const seatRateEl = document.getElementById('team-extra-seat-rate');
+    const thPro = document.getElementById('th-pro-header');
+    const thTeam = document.getElementById('th-team-header');
+    const tdExtraSeat = document.getElementById('td-extra-seat');
     const proBtn = document.getElementById('btn-acquire-pro');
     const teamBtn = document.getElementById('btn-acquire-team');
 
@@ -1086,8 +1149,10 @@
         teamPeriod.textContent = '/ month';
         teamSubnote.textContent = '5 seats included · +$25/mo per extra seat';
         teamSubnote.classList.add('muted');
-        const seatRateEl = document.getElementById('team-extra-seat-rate');
         if (seatRateEl) seatRateEl.textContent = '+$25/extra';
+        if (thPro) thPro.textContent = 'Pro Analyst ($29/mo)';
+        if (thTeam) thTeam.textContent = 'Team & API ($129/mo)';
+        if (tdExtraSeat) tdExtraSeat.textContent = '+$25/extra';
       } else {
         btnMonthly.classList.remove('active');
         btnYearly.classList.add('active');
@@ -1097,10 +1162,12 @@
         proSubnote.classList.remove('muted');
         teamPrice.textContent = '$103';
         teamPeriod.textContent = '/ mo billed yearly';
-        teamSubnote.textContent = 'Billed $1,236/yr · Save $312/year · +$20/mo extra seat';
+        teamSubnote.textContent = 'Billed $1,236/yr · Save $312/yr · +$20/mo extra seat';
         teamSubnote.classList.remove('muted');
-        const seatRateEl = document.getElementById('team-extra-seat-rate');
         if (seatRateEl) seatRateEl.textContent = '+$20/extra';
+        if (thPro) thPro.textContent = 'Pro Analyst ($23/mo · yr)';
+        if (thTeam) thTeam.textContent = 'Team & API ($103/mo · yr)';
+        if (tdExtraSeat) tdExtraSeat.textContent = '+$20/extra';
       }
     }
 
