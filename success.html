@@ -113,6 +113,7 @@
 
       <div class="nav-tabs">
         <a href="index.html#features" class="nav-tab">Features</a>
+        <a href="solutions.html" class="nav-tab">Solutions</a>
         <a href="enterprise.html" class="nav-tab">Enterprise</a>
         <a href="pricing.html" class="nav-tab">Pricing</a>
       </div>
@@ -173,7 +174,10 @@
     const params = new URLSearchParams(window.location.search);
     const redirectStatus = params.get('redirect_status');
     const paymentIntentId = params.get('payment_intent') || '';
-    const plan = params.get('plan') || 'monthly';
+    let tier = (params.get('tier') || 'pro').toLowerCase().includes('team') ? 'team' : 'pro';
+    let period = (params.get('period') || params.get('plan') || 'monthly').toLowerCase().includes('year') ? 'yearly' : 'monthly';
+    let extraSeats = parseInt(params.get('extraSeats') || '0', 10) || 0;
+    let seatLimit = tier === 'team' ? 5 + extraSeats : 1;
     const method = params.get('method') || 'Stripe';
     let email = params.get('email') || '';
     let name = params.get('name') || 'Valued Subscriber';
@@ -196,17 +200,30 @@
         const res = await fetch('/api/save-purchase', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, name, plan, paymentIntentId, method })
+          body: JSON.stringify({ email, name, tier, period, extraSeats, plan: period, paymentIntentId, method })
         });
         const data = await res.json();
         if (res.ok && data.success) {
           licenseKey = data.licenseKey || 'Provisioned to Email';
           if (data.email) email = data.email;
           if (data.name) name = data.name;
+          if (data.tier) tier = data.tier;
+          if (data.period) period = data.period;
+          if (data.seatLimit) seatLimit = data.seatLimit;
           statusLabel = data.verifiedWithStripe ? 'Verified & Active' : 'Active';
           statusColor = 'var(--green)';
           if (headEl) headEl.textContent = 'Subscription Confirmed';
-          if (subEl) subEl.textContent = 'Your Sovereign Pro access is active. Copy your license key below or sign in on app.sovdash.com with your billing email.';
+          if (subEl) {
+            subEl.textContent =
+              tier === 'team'
+                ? 'Your Sovereign Team & API workspace, Bearer API key, and Authenticated MCP Server are now live. Sign in on app.sovdash.com/team to invite seats and upload private docs.'
+                : 'Your Sovereign Pro Analyst access is active. Copy your license key below or sign in on app.sovdash.com with your billing email.';
+          }
+          const primaryCta = document.querySelector('.success-container a.btn-primary');
+          if (primaryCta && tier === 'team') {
+            primaryCta.href = 'https://app.sovdash.com/team';
+            primaryCta.innerHTML = 'OPEN TEAM &amp; API COMMAND HUB <span class="arrow">→</span>';
+          }
         } else {
           if (iconEl) { iconEl.textContent = '!'; iconEl.classList.add('warn'); }
           if (headEl) headEl.textContent = 'Verification Required';
@@ -229,6 +246,11 @@
       statusColor = '#64748b';
     }
 
+    const planDisplay =
+      tier === 'team'
+        ? `Team & API (${seatLimit} Seats · ${period === 'yearly' ? 'Annual' : 'Monthly'})`
+        : `Pro Analyst (1 Solo Seat · ${period === 'yearly' ? 'Annual' : 'Monthly'})`;
+
     logBox.innerHTML = `
       <div style="font-size: 10px; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 10px;">
         ◈ Subscription Summary
@@ -236,7 +258,7 @@
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <div style="display: flex; justify-content: space-between; gap: 12px;">
           <span style="color: #64748b;">Plan</span>
-          <span style="color: #fff; font-weight: 700;">Pro Analyst (${esc(plan === 'yearly' ? 'Annual' : 'Monthly')})</span>
+          <span style="color: #fff; font-weight: 700;">${esc(planDisplay)}</span>
         </div>
         <div style="display: flex; justify-content: space-between; gap: 12px;">
           <span style="color: #64748b;">Subscriber</span>

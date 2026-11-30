@@ -16,10 +16,19 @@ export async function onRequestPost(context) {
       });
     }
 
-    let { email, name, plan, paymentIntentId, licenseKey } = body;
+    let { email, name, plan, tier, period, extraSeats = 0, paymentIntentId, licenseKey } = body;
 
-    // 1. Server-side Stripe PaymentIntent verification whenever Stripe secret is configured
-    let verifiedAmount = plan === 'yearly' ? 27600 : 2900;
+    let resolvedTier = String(tier || plan || 'pro').toLowerCase().includes('team') ? 'team' : 'pro';
+    let resolvedPeriod = String(period || (plan === 'yearly' ? 'yearly' : 'monthly')).toLowerCase().includes('year')
+      ? 'yearly'
+      : 'monthly';
+    let resolvedExtraSeats = resolvedTier === 'team' ? Math.max(0, parseInt(extraSeats, 10) || 0) : 0;
+    let resolvedSeats = resolvedTier === 'team' ? 5 + resolvedExtraSeats : 1;
+
+    let verifiedAmount =
+      resolvedTier === 'team'
+        ? (resolvedPeriod === 'yearly' ? 123600 + resolvedExtraSeats * 24000 : 12900 + resolvedExtraSeats * 2500)
+        : (resolvedPeriod === 'yearly' ? 27600 : 2900);
     let verifiedWithStripe = false;
 
     if (env.STRIPE_SECRET_KEY) {
@@ -55,9 +64,27 @@ export async function onRequestPost(context) {
 
       verifiedWithStripe = true;
       verifiedAmount = piData.amount_received || piData.amount || verifiedAmount;
-      if (verifiedAmount >= 27600) plan = 'yearly';
 
-      // Recover payer email / name from Stripe if Express Checkout omitted URL params
+      // Trust authoritative Stripe PaymentIntent metadata
+      if (piData.metadata?.tier === 'team' || piData.metadata?.tier === 'pro') {
+        resolvedTier = piData.metadata.tier;
+      } else if (verifiedAmount >= 12900 && verifiedAmount !== 27600) {
+        resolvedTier = 'team';
+      }
+      if (piData.metadata?.period === 'yearly' || piData.metadata?.period === 'monthly') {
+        resolvedPeriod = piData.metadata.period;
+      } else if (verifiedAmount >= 27600) {
+        resolvedPeriod = 'yearly';
+      }
+      if (piData.metadata?.extraSeats) {
+        resolvedExtraSeats = Math.max(0, parseInt(piData.metadata.extraSeats, 10) || 0);
+      }
+      if (piData.metadata?.totalSeats) {
+        resolvedSeats = Math.max(1, parseInt(piData.metadata.totalSeats, 10) || (resolvedTier === 'team' ? 5 : 1));
+      } else {
+        resolvedSeats = resolvedTier === 'team' ? 5 + resolvedExtraSeats : 1;
+      }
+
       const stripeEmail = piData.receipt_email || piData.latest_charge?.billing_details?.email || '';
       const stripeName = piData.latest_charge?.billing_details?.name || '';
       if (!email || !email.includes('@')) email = stripeEmail;
@@ -70,8 +97,9 @@ export async function onRequestPost(context) {
       });
     }
 
-    // 2. Provision license key on app.sovdash.com (Neon Postgres)
+    // Provision license key (and auto-provision Team Workspace when tier === 'team') on app.sovdash.com
     let provisionedKey = licenseKey || null;
+    let workspaceId = null;
     try {
       const provRes = await fetch("https://app.sovdash.com/api/billing/provision", {
         method: "POST",
@@ -79,7 +107,10 @@ export async function onRequestPost(context) {
         body: JSON.stringify({
           email,
           name: name || 'Valued Subscriber',
-          plan: plan === 'enterprise' ? 'enterprise' : 'pro',
+          plan: resolvedTier,
+          billingPeriod: resolvedPeriod,
+          extraSeats: resolvedExtraSeats,
+          seatLimit: resolvedSeats,
           amount: verifiedAmount,
           paymentIntentId: paymentIntentId || provisionedKey,
           licenseKey: provisionedKey
@@ -88,12 +119,12 @@ export async function onRequestPost(context) {
       if (provRes.ok) {
         const provData = await provRes.json();
         if (provData.licenseKey) provisionedKey = provData.licenseKey;
+        if (provData.workspaceId) workspaceId = provData.workspaceId;
       }
     } catch (e) {
       console.warn("Cross-origin license provisioning warning:", e.message);
     }
 
-    // 3. Record verified purchase in Cloudflare D1 (if bound)
     const db = env.DB;
     if (db) {
       await db.prepare(`
@@ -102,7 +133,7 @@ export async function onRequestPost(context) {
       `).bind(
         email,
         name || 'Valued Subscriber',
-        plan || 'monthly',
+        `${resolvedTier}_${resolvedPeriod}`,
         verifiedAmount,
         paymentIntentId || provisionedKey || null,
         'completed'
@@ -114,8 +145,12 @@ export async function onRequestPost(context) {
       verifiedWithStripe,
       email,
       name: name || 'Valued Subscriber',
-      plan: plan || 'monthly',
+      tier: resolvedTier,
+      period: resolvedPeriod,
+      seatLimit: resolvedSeats,
+      plan: `${resolvedTier}_${resolvedPeriod}`,
       licenseKey: provisionedKey,
+      workspaceId,
       source: db ? "D1_AND_NEON_POSTGRES" : "NEON_POSTGRES_PROVISIONED"
     }), { status: 200, headers: CORS });
 

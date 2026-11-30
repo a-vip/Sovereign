@@ -1015,6 +1015,7 @@
 
         <div class="nav-tabs">
           <a href="index.html#features" class="nav-tab">Features</a>
+          <a href="solutions.html" class="nav-tab">Solutions</a>
           <a href="enterprise.html" class="nav-tab">Enterprise</a>
           <a href="pricing.html" class="nav-tab">Pricing</a>
         </div>
@@ -1214,11 +1215,33 @@
         <div class="receipt-title">Order Summary</div>
 
         <div class="receipt-item-box">
+          <!-- Interactive Plan & Billing Switcher -->
+          <div style="display:flex; gap:6px; margin-bottom:14px;">
+            <button type="button" id="switch-plan-pro" onclick="switchCheckoutPlan('pro')" style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid rgba(0,245,255,0.45); background:rgba(0,245,255,0.14); color:#00f5ff; font-size:11px; font-weight:700; cursor:pointer; font-family:'JetBrains Mono', monospace;">PRO SOLO</button>
+            <button type="button" id="switch-plan-team" onclick="switchCheckoutPlan('team')" style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#94a3b8; font-size:11px; font-weight:700; cursor:pointer; font-family:'JetBrains Mono', monospace;">TEAM &amp; API</button>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:14px;">
+            <button type="button" id="switch-period-monthly" onclick="switchCheckoutPeriod('monthly')" style="flex:1; padding:6px 8px; border-radius:7px; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.06); color:#fff; font-size:10.5px; font-weight:700; cursor:pointer;">Monthly</button>
+            <button type="button" id="switch-period-yearly" onclick="switchCheckoutPeriod('yearly')" style="flex:1; padding:6px 8px; border-radius:7px; border:1px solid rgba(255,255,255,0.08); background:transparent; color:#94a3b8; font-size:10.5px; font-weight:700; cursor:pointer;">Annual (-20%)</button>
+          </div>
+
           <h3 id="plan-name"
             style="font-size: 18px; font-weight:700; color:#fff; font-family:'Inter', sans-serif; letter-spacing: -0.01em;">
-            Professional Plan</h3>
-          <p style="color:#64748b; font-size:12px; margin-top:8px; line-height:1.6;">Full real-time tactical crisis
-            tracking, commercial satellite pass queries, email telemetry notifications, and bulk database exports.</p>
+            Pro Analyst — Solo Seat</h3>
+          <p id="plan-desc" style="color:#64748b; font-size:12px; margin-top:8px; line-height:1.6;">1 solo seat · 250 Ask SovDash AI queries/mo, real-time S1–S5 feeds (90-day window), 5 email watchlists, and manual CSV/JSON exports.</p>
+
+          <!-- Extra Seat Stepper (Visible on Team & API) -->
+          <div id="team-seats-row" style="display:none; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(52,211,153,0.3);">
+            <div>
+              <div style="font-size:11px; font-weight:700; color:#34d399; text-transform:uppercase; letter-spacing:0.06em;">Workspace Seats</div>
+              <div id="seat-rate-hint" style="font-size:11px; color:#94a3b8; margin-top:2px;">5 included · +$25/mo per extra</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" onclick="adjustTeamSeats(-1)" style="width:28px; height:28px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:rgba(0,0,0,0.4); color:#fff; font-weight:700; cursor:pointer;">−</button>
+              <span id="team-seat-count" style="min-width:24px; text-align:center; font-weight:800; color:#fff; font-size:14px;">5</span>
+              <button type="button" onclick="adjustTeamSeats(1)" style="width:28px; height:28px; border-radius:6px; border:1px solid rgba(52,211,153,0.45); background:rgba(16,185,129,0.18); color:#34d399; font-weight:700; cursor:pointer;">+</button>
+            </div>
+          </div>
 
           <div class="receipt-price-row">
             <span class="receipt-price-value" id="checkout-price">$29.00</span>
@@ -1511,13 +1534,154 @@
     // Swap this with your actual Stripe Publishable Key when going live
     const STRIPE_PUBLISHABLE_KEY = 'pk_live_51TaJK9BDW6UWjtOacaMG0nuFjR0X0rb1E6J79cJg77yJkAbHnz02TQbfqbeT0dpUE73YlTGBzCUh4VBtzqWtmw8w00XLLhiOFF';
 
+    let planTier = 'pro';
     let planPrice = 29.00;
     let billingPeriod = 'monthly';
+    let teamTotalSeats = 5;
 
     // State elements
     let stripeInstance = null;
     let stripeElements = null;
     let isLiveProductionMode = false;
+
+    function computeCheckoutTotals() {
+      const isYearly = billingPeriod === 'yearly';
+      const extraSeats = planTier === 'team' ? Math.max(0, teamTotalSeats - 5) : 0;
+      if (planTier === 'team') {
+        const base = isYearly ? 1236 : 129;
+        const extraCost = extraSeats * (isYearly ? 240 : 25);
+        return {
+          tier: 'team',
+          period: billingPeriod,
+          extraSeats,
+          totalSeats: 5 + extraSeats,
+          total: base + extraCost,
+          label: `Team & API (${5 + extraSeats} Seats) — ${isYearly ? 'Annual Access' : 'Monthly Access'}`,
+          desc: '5 shared seats (+extra), 2,000 pooled AI queries/mo, 25-doc Private RAG Lite, 25,000 req/mo REST/GeoJSON & Authenticated MCP Server, Slack/Teams/Zapier webhooks & commercial reporting license.'
+        };
+      }
+      const total = isYearly ? 276 : 29;
+      return {
+        tier: 'pro',
+        period: billingPeriod,
+        extraSeats: 0,
+        totalSeats: 1,
+        total,
+        label: `Pro Analyst (1 Solo Seat) — ${isYearly ? 'Annual Access' : 'Monthly Access'}`,
+        desc: '1 solo analyst seat · 250 Ask SovDash AI queries/mo, full S1–S5 signals (90-day window), 5 email watchlists, and manual CSV/JSON exports.'
+      };
+    }
+
+    function refreshCheckoutSummary() {
+      const calc = computeCheckoutTotals();
+      planPrice = calc.total;
+      const formatted = '$' + calc.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const planNameEl = document.getElementById('plan-name');
+      const planDescEl = document.getElementById('plan-desc');
+      const priceEl = document.getElementById('checkout-price');
+      const periodEl = document.getElementById('checkout-period');
+      const subtotalEl = document.getElementById('table-subtotal');
+      const totalEl = document.getElementById('table-total');
+      const renewalEl = document.getElementById('renewal-message');
+      const submitBtn = document.getElementById('btn-submit-main');
+      const seatsRow = document.getElementById('team-seats-row');
+      const seatCountEl = document.getElementById('team-seat-count');
+      const seatHintEl = document.getElementById('seat-rate-hint');
+
+      const apTotal = document.getElementById('ap-total-field');
+      const gpTotal = document.getElementById('gp-total-field');
+      const ppTotal = document.getElementById('pp-total-field');
+
+      const btnPro = document.getElementById('switch-plan-pro');
+      const btnTeam = document.getElementById('switch-plan-team');
+      const btnMo = document.getElementById('switch-period-monthly');
+      const btnYr = document.getElementById('switch-period-yearly');
+
+      if (btnPro && btnTeam) {
+        btnPro.style.borderColor = planTier === 'pro' ? 'rgba(0,245,255,0.55)' : 'rgba(255,255,255,0.1)';
+        btnPro.style.background = planTier === 'pro' ? 'rgba(0,245,255,0.14)' : 'rgba(255,255,255,0.03)';
+        btnPro.style.color = planTier === 'pro' ? '#00f5ff' : '#94a3b8';
+
+        btnTeam.style.borderColor = planTier === 'team' ? 'rgba(52,211,153,0.55)' : 'rgba(255,255,255,0.1)';
+        btnTeam.style.background = planTier === 'team' ? 'rgba(16,185,129,0.16)' : 'rgba(255,255,255,0.03)';
+        btnTeam.style.color = planTier === 'team' ? '#34d399' : '#94a3b8';
+      }
+      if (btnMo && btnYr) {
+        btnMo.style.background = billingPeriod === 'monthly' ? 'rgba(255,255,255,0.1)' : 'transparent';
+        btnMo.style.color = billingPeriod === 'monthly' ? '#fff' : '#94a3b8';
+        btnYr.style.background = billingPeriod === 'yearly' ? 'rgba(16,185,129,0.16)' : 'transparent';
+        btnYr.style.color = billingPeriod === 'yearly' ? '#34d399' : '#94a3b8';
+      }
+
+      if (seatsRow) seatsRow.style.display = planTier === 'team' ? 'flex' : 'none';
+      if (seatCountEl) seatCountEl.textContent = String(teamTotalSeats);
+      if (seatHintEl) seatHintEl.textContent = billingPeriod === 'yearly' ? '5 included · +$20/mo ($240/yr) per extra' : '5 included · +$25/mo per extra';
+
+      if (planNameEl) planNameEl.textContent = calc.label;
+      if (planDescEl) planDescEl.textContent = calc.desc;
+      if (priceEl) priceEl.textContent = formatted;
+      if (periodEl) periodEl.textContent = billingPeriod === 'yearly' ? '/ year' : '/ month';
+      if (subtotalEl) subtotalEl.textContent = formatted;
+      if (totalEl) totalEl.textContent = formatted;
+      if (apTotal) apTotal.textContent = formatted;
+      if (gpTotal) gpTotal.textContent = formatted;
+      if (ppTotal) ppTotal.textContent = formatted;
+      if (submitBtn) submitBtn.textContent = `Securely Subscribe Now - ${formatted}`;
+
+      const today = new Date();
+      const renewalOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+      const nextDate = billingPeriod === 'yearly'
+        ? new Date(today.getFullYear() + 1, today.getMonth(), today.getDate())
+        : new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+      if (renewalEl) renewalEl.textContent = 'Renews on ' + nextDate.toLocaleDateString('en-US', renewalOptions);
+    }
+
+    async function syncStripePaymentIntent() {
+      if (!STRIPE_PUBLISHABLE_KEY || STRIPE_PUBLISHABLE_KEY.includes('PLACEHOLDER')) return;
+      const calc = computeCheckoutTotals();
+      try {
+        const response = await fetch('/api/create-payment-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tier: calc.tier,
+            period: calc.period,
+            extraSeats: calc.extraSeats,
+            plan: calc.period
+          })
+        });
+        const data = await response.json();
+        if (data.clientSecret && !data.error) {
+          isLiveProductionMode = true;
+          const expressEl = document.getElementById('express-checkout-element');
+          const payEl = document.getElementById('payment-element');
+          if (expressEl) expressEl.innerHTML = '';
+          if (payEl) payEl.innerHTML = '';
+          initializeStripeProductionGateway(data.clientSecret);
+        }
+      } catch (err) {
+        console.warn('Stripe edge function bypassed. Launching sandbox fallback.', err);
+      }
+    }
+
+    window.switchCheckoutPlan = function (nextTier) {
+      planTier = nextTier === 'team' ? 'team' : 'pro';
+      refreshCheckoutSummary();
+      syncStripePaymentIntent();
+    };
+
+    window.switchCheckoutPeriod = function (nextPeriod) {
+      billingPeriod = nextPeriod === 'yearly' ? 'yearly' : 'monthly';
+      refreshCheckoutSummary();
+      syncStripePaymentIntent();
+    };
+
+    window.adjustTeamSeats = function (delta) {
+      teamTotalSeats = Math.min(55, Math.max(5, teamTotalSeats + delta));
+      refreshCheckoutSummary();
+      syncStripePaymentIntent();
+    };
 
     // Card brand SVG mappings
     const CARD_SVGS = {
@@ -1531,14 +1695,17 @@
     // On page load, calculate dynamic values and perform backend handshake
     document.addEventListener('DOMContentLoaded', async () => {
       const params = new URLSearchParams(window.location.search);
-      const period = params.get('period') || 'monthly';
-      billingPeriod = period;
+      const rawPlan = (params.get('plan') || 'pro').toLowerCase();
+      planTier = rawPlan.includes('team') || rawPlan.includes('api') ? 'team' : 'pro';
+      billingPeriod = (params.get('period') || (rawPlan === 'yearly' ? 'yearly' : 'monthly')).toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
+      const seatsParam = parseInt(params.get('seats') || '5', 10);
+      teamTotalSeats = Number.isFinite(seatsParam) ? Math.min(55, Math.max(5, seatsParam)) : 5;
 
       // Dynamic device detection for simulated express checkout
       const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && !window.MSStream;
       const appleBtn = document.getElementById('express-apple-btn');
       const googleBtn = document.getElementById('express-google-btn');
-      
+
       if (isApple) {
         if (googleBtn) googleBtn.style.display = 'none';
         if (appleBtn) appleBtn.style.display = 'flex';
@@ -1547,81 +1714,9 @@
         if (googleBtn) googleBtn.style.display = 'flex';
       }
 
-      const planNameEl = document.getElementById('plan-name');
-      const priceEl = document.getElementById('checkout-price');
-      const periodEl = document.getElementById('checkout-period');
-      const subtotalEl = document.getElementById('table-subtotal');
-      const totalEl = document.getElementById('table-total');
-      const renewalEl = document.getElementById('renewal-message');
-      const submitBtn = document.getElementById('btn-submit-main');
-
-      // Dynamic wallet modal fields
-      const apTotal = document.getElementById('ap-total-field');
-      const gpTotal = document.getElementById('gp-total-field');
-      const ppTotal = document.getElementById('pp-total-field');
-
-      // Date renewal calculations
-      const today = new Date();
-      let renewalOptions = { year: 'numeric', month: 'long', day: 'numeric' };
-
-      if (period === 'yearly') {
-        planPrice = 276.00;
-        if (planNameEl) planNameEl.textContent = 'Professional Plan - Annual Access';
-        if (priceEl) priceEl.textContent = '$276.00';
-        if (periodEl) periodEl.textContent = '/ year';
-        if (subtotalEl) subtotalEl.textContent = '$276.00';
-        if (totalEl) totalEl.textContent = '$276.00';
-        if (apTotal) apTotal.textContent = '$276.00';
-        if (gpTotal) gpTotal.textContent = '$276.00';
-        if (ppTotal) ppTotal.textContent = '$276.00';
-        if (submitBtn) submitBtn.textContent = 'Securely Subscribe Now - $276.00';
-
-        const nextYear = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
-        if (renewalEl) renewalEl.textContent = 'Renews on ' + nextYear.toLocaleDateString('en-US', renewalOptions);
-      } else {
-        planPrice = 29.00;
-        if (planNameEl) planNameEl.textContent = 'Professional Plan - Monthly Access';
-        if (priceEl) priceEl.textContent = '$29.00';
-        if (periodEl) periodEl.textContent = '/ month';
-        if (subtotalEl) subtotalEl.textContent = '$29.00';
-        if (totalEl) totalEl.textContent = '$29.00';
-        if (apTotal) apTotal.textContent = '$29.00';
-        if (gpTotal) gpTotal.textContent = '$29.00';
-        if (ppTotal) ppTotal.textContent = '$29.00';
-        if (submitBtn) submitBtn.textContent = 'Securely Subscribe Now - $29.00';
-
-        const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
-        if (renewalEl) renewalEl.textContent = 'Renews on ' + nextMonth.toLocaleDateString('en-US', renewalOptions);
-      }
-
-      // Initialize Card Formatters (for local fallback simulator)
+      refreshCheckoutSummary();
       initLocalFormatters();
-
-      // ==========================================
-      //     SMART GATEWAY SWITCHER HANDSHAKE
-      // ==========================================
-      if (STRIPE_PUBLISHABLE_KEY && !STRIPE_PUBLISHABLE_KEY.includes('PLACEHOLDER')) {
-        try {
-          // Fetch secure PaymentIntent from serverless edge endpoint
-          const response = await fetch('/api/create-payment-intent', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan: billingPeriod })
-          });
-
-          const data = await response.json();
-
-          if (data.clientSecret && !data.error) {
-            // Stripe Secret Key is active and verified! Load production gateway
-            isLiveProductionMode = true;
-            initializeStripeProductionGateway(data.clientSecret);
-          } else {
-            console.warn("Stripe edge API active but keys unconfigured: ", data.error);
-          }
-        } catch (err) {
-          console.warn("Stripe edge function bypassed. Launching premium high-trust simulator.", err);
-        }
-      }
+      await syncStripePaymentIntent();
     });
 
     // Load production Stripe Element UI
@@ -1687,10 +1782,11 @@
         const email = document.getElementById('stripe-email').value || '';
         const name = document.getElementById('stripe-name').value || 'Valued Subscriber';
 
+        const calc = computeCheckoutTotals();
         const { error } = await stripeInstance.confirmPayment({
           elements: stripeElements,
           confirmParams: {
-            return_url: `${window.location.origin}/success.html?email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}&method=Express&plan=${billingPeriod}`,
+            return_url: `${window.location.origin}/success.html?email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}&method=Express&tier=${calc.tier}&period=${calc.period}&extraSeats=${calc.extraSeats}&plan=${calc.period}`,
           },
         });
 
@@ -1733,10 +1829,11 @@
       displayError.textContent = "";
 
       // Securely authorize charge via Stripe JS Engine
+      const calc = computeCheckoutTotals();
       const { error } = await stripeInstance.confirmPayment({
         elements: stripeElements,
         confirmParams: {
-          return_url: `${window.location.origin}/success.html?email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}&method=Stripe&plan=${billingPeriod}`,
+          return_url: `${window.location.origin}/success.html?email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}&method=Stripe&tier=${calc.tier}&period=${calc.period}&extraSeats=${calc.extraSeats}&plan=${calc.period}`,
           receipt_email: email
         }
       });
@@ -1979,9 +2076,10 @@
 
             if (idx === steps.length - 1) {
               setTimeout(() => {
+                const calc = computeCheckoutTotals();
                 const name = document.getElementById('card-name').value || 'Valued Subscriber';
                 const walletEmail = document.getElementById('email')?.value || document.getElementById('stripe-email')?.value || 'operator@sovdash.com';
-                window.location.href = `success.html?email=${encodeURIComponent(walletEmail)}&name=${encodeURIComponent(name)}&method=${encodeURIComponent(walletName)}&plan=${billingPeriod}&sandbox=1`;
+                window.location.href = `success.html?email=${encodeURIComponent(walletEmail)}&name=${encodeURIComponent(name)}&method=${encodeURIComponent(walletName)}&tier=${calc.tier}&period=${calc.period}&extraSeats=${calc.extraSeats}&plan=${calc.period}&sandbox=1`;
               }, 1000);
             }
           }, idx * 400);
@@ -2042,7 +2140,8 @@
 
             if (idx === steps.length - 1) {
               setTimeout(() => {
-                window.location.href = `success.html?email=${encodeURIComponent(email)}&name=${encodeURIComponent(cardName)}&method=Card&plan=${billingPeriod}&sandbox=1`;
+                const calc = computeCheckoutTotals();
+                window.location.href = `success.html?email=${encodeURIComponent(email)}&name=${encodeURIComponent(cardName)}&method=Card&tier=${calc.tier}&period=${calc.period}&extraSeats=${calc.extraSeats}&plan=${calc.period}&sandbox=1`;
               }, 1000);
             }
           }, idx * 400);
