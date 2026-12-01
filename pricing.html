@@ -339,6 +339,58 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
       color: #fff;
     }
+
+    /* Synced Account Context Bar */
+    .synced-account-strip {
+      max-width: 1120px;
+      margin: 0 auto 18px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(12, 18, 34, 0.88);
+      border: 1px solid rgba(0, 245, 255, 0.24);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
+      z-index: 10;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .synced-account-strip.visible { display: flex; }
+    .synced-account-strip.sim-mode {
+      border-color: rgba(245, 158, 11, 0.52);
+      background: rgba(28, 20, 7, 0.88);
+    }
+    .plan-active-chip {
+      display: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #34d399;
+    }
+    .plan-card.is-current-plan {
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.5), 0 18px 46px rgba(16, 185, 129, 0.12);
+    }
+    .plan-card.is-current-plan .plan-active-chip { display: inline-flex; }
+    .plan-usage-nudge {
+      display: none;
+      margin: -10px 0 14px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      background: rgba(0, 245, 255, 0.08);
+      border: 1px solid rgba(0, 245, 255, 0.28);
+      color: #bae6fd;
+    }
+    .plan-usage-nudge.visible { display: block; }
     .cta-outline:hover {
       border-color: var(--cyan);
       background: rgba(0, 245, 255, 0.08);
@@ -774,6 +826,8 @@
   </div>
 </header>
 
+<div id="synced-account-strip" class="synced-account-strip" role="status" aria-live="polite"></div>
+
 <div class="pricing-scope-label">
   <span>◈ SELF-SERVE APP.SOVDASH.COM PLANS</span>
   <span style="color:#94a3b8;">INSTANT LICENSE KEY PROVISIONING · CANCEL ANYTIME</span>
@@ -785,6 +839,7 @@
   <div class="plan-card" id="explorer">
     <div class="plan-eyebrow-row">
       <span class="plan-badge">Explorer · Public</span>
+      <span class="plan-active-chip">✓ Current Plan</span>
       <span class="eyebrow-muted">1 Seat</span>
     </div>
     <div class="plan-price-wrap">
@@ -805,16 +860,17 @@
       <li class="disabled"><span class="feat-icon">✕</span><span>CSV/JSON exports, REST/GeoJSON API &amp; MCP</span></li>
     </ul>
 
-    <a href="https://app.sovdash.com/" target="_blank" class="plan-cta cta-outline">
+    <a href="https://app.sovdash.com/" target="_blank" id="btn-explorer-cta" class="plan-cta cta-outline">
       Start Free on SovDash →
     </a>
   </div>
 
   <!-- TIER 2: PRO ANALYST (SINGLE HIGHLIGHTED CONVERSION ANCHOR) -->
   <div class="plan-card popular" id="pro">
-    <div class="card-ribbon">Most Popular · Solo</div>
+    <div class="card-ribbon" id="pro-ribbon">Most Popular · Solo</div>
     <div class="plan-eyebrow-row">
       <span class="plan-badge">Pro Analyst · 1 Seat</span>
+      <span class="plan-active-chip">✓ Active Plan</span>
       <span class="eyebrow-muted" style="color:var(--cyan);">Individual</span>
     </div>
     <div class="plan-price-wrap">
@@ -835,6 +891,8 @@
       <li class="disabled"><span class="feat-icon">✕</span><span>Team seats, webhooks, REST/MCP API &amp; Document RAG</span></li>
     </ul>
 
+    <div class="plan-usage-nudge" id="pro-usage-nudge"></div>
+
     <button type="button" id="btn-acquire-pro" class="plan-cta cta-cyan">
       Upgrade to Pro Solo →
     </button>
@@ -844,6 +902,7 @@
   <div class="plan-card team-tier" id="team">
     <div class="plan-eyebrow-row">
       <span class="plan-badge">Team &amp; API · 5 Seats</span>
+      <span class="plan-active-chip">✓ Active Plan</span>
       <span class="eyebrow-muted">Teams &amp; Developers</span>
     </div>
     <div class="plan-price-wrap">
@@ -1114,7 +1173,7 @@
   </div>
 </footer>
 
-<script src="js/nav.js?v=20261130b" defer></script>
+<script src="js/nav.js?v=20261201a" defer></script>
 <script src="js/transitions.js?v=20261130b" defer></script>
 <script src="js/cursor-trail.js?v=20261130b" defer></script>
 <script>
@@ -1133,8 +1192,15 @@
     const tdExtraSeat = document.getElementById('td-extra-seat');
     const proBtn = document.getElementById('btn-acquire-pro');
     const teamBtn = document.getElementById('btn-acquire-team');
+    const explorerBtn = document.getElementById('btn-explorer-cta');
+    const explorerCard = document.getElementById('explorer');
+    const proCard = document.getElementById('pro');
+    const teamCard = document.getElementById('team');
+    const proNudge = document.getElementById('pro-usage-nudge');
+    const syncStrip = document.getElementById('synced-account-strip');
 
     let currentPeriod = 'monthly';
+    let syncedTier = null;
 
     function setBilling(period) {
       currentPeriod = period;
@@ -1171,17 +1237,99 @@
       }
     }
 
+    function applySyncedAccountToPricing(session) {
+      const appBase = window.SovAccount?.getAppBase ? window.SovAccount.getAppBase() : 'https://app.sovdash.com';
+      [explorerCard, proCard, teamCard].forEach((c) => c?.classList.remove('is-current-plan'));
+      if (proNudge) { proNudge.classList.remove('visible'); proNudge.textContent = ''; }
+
+      if (!session || !session.authenticated || !session.user) {
+        syncedTier = null;
+        if (syncStrip) { syncStrip.classList.remove('visible', 'sim-mode'); syncStrip.innerHTML = ''; }
+        if (explorerBtn) { explorerBtn.textContent = 'Start Free on SovDash →'; explorerBtn.href = `${appBase}/`; }
+        if (proBtn) proBtn.textContent = 'Upgrade to Pro Solo →';
+        if (teamBtn) teamBtn.textContent = 'Start Team & API →';
+        return;
+      }
+
+      const c = session.canonicalTier || session.tier || 'explorer';
+      syncedTier = c;
+      const q = session.quotas || {};
+      const aiUsed = q.aiQueries || 0;
+      const aiLimit = q.aiLimit;
+      const savedCount = q.bookmarksCount || 0;
+      const tierLabel = session.entitlements?.label || (c === 'team_api' ? 'Team & API' : c === 'pro_analyst' ? 'Pro Analyst' : c === 'enterprise' ? 'Enterprise / Admin' : 'Explorer');
+
+      if (syncStrip) {
+        const isSim = Boolean(session.impersonatingTier);
+        syncStrip.classList.toggle('sim-mode', isSim);
+        syncStrip.classList.add('visible');
+        syncStrip.innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="padding:3px 9px; border-radius:999px; font-weight:800; font-size:9.5px; letter-spacing:0.1em; text-transform:uppercase; ${isSim ? 'background:rgba(245,158,11,0.2); border:1px solid rgba(251,191,36,0.55); color:#fbbf24;' : 'background:rgba(0,245,255,0.12); border:1px solid rgba(0,245,255,0.35); color:#00f5ff;'}">
+              ${isSim ? '⚡ SIMULATING: ' : '✓ ACTIVE PLAN: '}${tierLabel}
+            </span>
+            <span>Signed in as <strong style="color:#fff;">${session.user.email}</strong> · AI Quota: <strong style="color:#fff;">${aiLimit == null ? `${aiUsed} / Unlimited` : `${aiUsed} / ${aiLimit}`}</strong> · Saved: <strong style="color:#fff;">${savedCount}</strong></span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${isSim ? '<button type="button" id="pricing-exit-sim-btn" style="padding:5px 10px; border-radius:8px; border:1px solid rgba(251,191,36,0.55); background:rgba(245,158,11,0.18); color:#fde68a; font-family:inherit; font-size:10px; font-weight:700; cursor:pointer;">Exit Sandbox</button>' : ''}
+            <a href="${appBase}/?openAccount=billing" style="color:#00f5ff; font-weight:700; text-decoration:none;">Manage Billing &amp; Licenses ↗</a>
+          </div>
+        `;
+        syncStrip.querySelector('#pricing-exit-sim-btn')?.addEventListener('click', () => {
+          window.SovAccount?.setSimulatedTier(null);
+        });
+      }
+
+      if (c === 'explorer') {
+        explorerCard?.classList.add('is-current-plan');
+        if (explorerBtn) { explorerBtn.textContent = 'Open Your Explorer Dash →'; explorerBtn.href = `${appBase}/`; }
+        if (proBtn) proBtn.textContent = 'Upgrade to Pro Solo →';
+        if (teamBtn) teamBtn.textContent = 'Upgrade to Team & API →';
+        if (proNudge && aiLimit && aiUsed >= Math.ceil(aiLimit * 0.5)) {
+          proNudge.textContent = `You have used ${aiUsed} of ${aiLimit} free Ask SovDash AI queries this month — Pro Analyst expands you to 250/mo + 500 saved signals.`;
+          proNudge.classList.add('visible');
+        }
+      } else if (c === 'pro_analyst' || c === 'pro') {
+        proCard?.classList.add('is-current-plan');
+        if (explorerBtn) { explorerBtn.textContent = 'Included in Your Pro Plan'; explorerBtn.href = `${appBase}/`; }
+        if (proBtn) proBtn.textContent = 'Manage Pro Account & Licenses ↗';
+        if (teamBtn) teamBtn.textContent = 'Upgrade to Team & API (5 Seats) →';
+      } else if (c === 'team_api' || c === 'team') {
+        teamCard?.classList.add('is-current-plan');
+        if (explorerBtn) { explorerBtn.textContent = 'Included in Team & API'; explorerBtn.href = `${appBase}/`; }
+        if (proBtn) proBtn.textContent = 'Included in Team & API';
+        if (teamBtn) teamBtn.textContent = 'Open Team & MCP Command Hub ↗';
+      } else if (c === 'enterprise') {
+        if (explorerBtn) { explorerBtn.textContent = 'Included in Enterprise'; explorerBtn.href = `${appBase}/`; }
+        if (proBtn) proBtn.textContent = 'Included in Enterprise';
+        if (teamBtn) teamBtn.textContent = 'Open Team & MCP Command Hub ↗';
+      }
+    }
+
+    window.addEventListener('sov_account_synced', (e) => applySyncedAccountToPricing(e.detail));
+    if (window.__sovSession) applySyncedAccountToPricing(window.__sovSession);
+
     btnMonthly.addEventListener('click', () => setBilling('monthly'));
     btnYearly.addEventListener('click', () => setBilling('yearly'));
 
     if (proBtn) {
       proBtn.addEventListener('click', () => {
+        const appBase = window.SovAccount?.getAppBase ? window.SovAccount.getAppBase() : 'https://app.sovdash.com';
+        if (syncedTier === 'pro_analyst' || syncedTier === 'pro') {
+          window.location.href = `${appBase}/?openAccount=billing`;
+          return;
+        }
         window.location.href = `checkout.html?plan=pro&period=${currentPeriod}`;
       });
     }
 
     if (teamBtn) {
       teamBtn.addEventListener('click', () => {
+        const appBase = window.SovAccount?.getAppBase ? window.SovAccount.getAppBase() : 'https://app.sovdash.com';
+        if (syncedTier === 'team_api' || syncedTier === 'team' || syncedTier === 'enterprise') {
+          window.location.href = `${appBase}/team`;
+          return;
+        }
         window.location.href = `checkout.html?plan=team&period=${currentPeriod}&seats=5`;
       });
     }
