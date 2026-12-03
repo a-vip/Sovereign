@@ -481,6 +481,11 @@ Heathrow Cargo Feeder,51.470,-0.454,TRANSIT,Nominal,Dedicated SLA fleet dispatch
     stressOil: 12,
     stressDelay: 6,
     stressRates: 25,
+    mktSymbol: 'NVDA',
+    mktTf: '1M',
+    mktType: 'candles',
+    mktShowSma: true,
+    mktHoverIdx: -1,
     isolatedHost: false,
     qpSigned: false,
     brandName: '',
@@ -1019,29 +1024,51 @@ Heathrow Cargo Feeder,51.470,-0.454,TRANSIT,Nominal,Dedicated SLA fleet dispatch
         });
       }
 
-      // Animated Geodesic Corridors
+      // Animated Geodesic Corridors (strictly front-hemisphere & limb-clipped so lines never shoot off the sphere)
       if (state.overlays.arcs && pr.arcs) {
+        ctx.save();
+        if (limbVisible) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 1.03, 0, Math.PI * 2);
+          ctx.clip();
+        }
         pr.arcs.forEach((arc, ai) => {
           const uA = llUnit(arc.from[0], arc.from[1]), uB = llUnit(arc.to[0], arc.to[1]);
           const pts = [];
-          for (let s = 0; s <= 28; s++) {
-            const t = s / 28;
+          const steps = 48;
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
             let mx = uA[0] * (1 - t) + uB[0] * t, my = uA[1] * (1 - t) + uB[1] * t, mz = uA[2] * (1 - t) + uB[2] * t;
             const ml = Math.hypot(mx, my, mz) || 1;
-            const alt = 1 + Math.sin(t * Math.PI) * 0.17;
+            const alt = 1 + Math.sin(t * Math.PI) * 0.04;
             pts.push(proj3D([(mx / ml) * alt, (my / ml) * alt, (mz / ml) * alt], cLon, sLon, cLat, sLat, cx, cy, R));
           }
-          ctx.strokeStyle = arc.color; ctx.globalAlpha = 0.56; ctx.lineWidth = 1.5;
-          ctx.beginPath(); let pen = false;
-          pts.forEach((pt) => { if (pt.z > -0.05) { if (!pen) { ctx.moveTo(pt.x, pt.y); pen = true; } else ctx.lineTo(pt.x, pt.y); } else pen = false; });
+          ctx.strokeStyle = arc.color; ctx.globalAlpha = 0.62; ctx.lineWidth = 1.6;
+          ctx.beginPath(); let pen = false, prevX = 0, prevY = 0;
+          const maxJump = R * 0.35;
+          pts.forEach((pt) => {
+            if (pt.z > 0.03) {
+              if (!pen || Math.hypot(pt.x - prevX, pt.y - prevY) > maxJump) {
+                ctx.moveTo(pt.x, pt.y);
+                pen = true;
+              } else {
+                ctx.lineTo(pt.x, pt.y);
+              }
+              prevX = pt.x;
+              prevY = pt.y;
+            } else {
+              pen = false;
+            }
+          });
           ctx.stroke();
           const cPt = pts[Math.floor(((elapsed * 0.42 + ai * 0.31) % 1) * (pts.length - 1))];
-          if (cPt && cPt.z > 0) {
+          if (cPt && cPt.z > 0.06) {
             ctx.globalAlpha = 0.95; ctx.fillStyle = light ? '#0f172a' : '#fff';
             ctx.beginPath(); ctx.arc(cPt.x, cPt.y, 2.8, 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
         });
+        ctx.restore();
       }
 
       // Interactive Facilities / Assets Diamonds
@@ -1149,8 +1176,223 @@ Heathrow Cargo Feeder,51.470,-0.454,TRANSIT,Nominal,Dedicated SLA fleet dispatch
 
   let mapEngine = null;
 
+  const MKT_ASSETS = {
+    NVDA: { name: 'NVIDIA (AI Compute)', unit: '$', decimals: 2, base: 150.49, vol: 4.4, betaOil: -0.0022, betaDelay: -0.0045, betaRates: -0.0005 },
+    TSM: { name: 'TSMC (Taiwan Fab)', unit: '$', decimals: 2, base: 194.20, vol: 3.9, betaOil: -0.0018, betaDelay: -0.0062, betaRates: -0.0004 },
+    BRENT: { name: 'Brent Crude', unit: '$', decimals: 2, base: 80.60, vol: 2.1, betaOil: 0.0095, betaDelay: 0.0030, betaRates: -0.0002 },
+    BDI: { name: 'Baltic Dry Index', unit: '', decimals: 0, base: 1740, vol: 52, betaOil: 0.0035, betaDelay: 0.0220, betaRates: -0.0001 },
+    EURUSD: { name: 'EUR / USD', unit: '', decimals: 4, base: 1.0842, vol: 0.006, betaOil: -0.0008, betaDelay: -0.0010, betaRates: -0.0003 }
+  };
+
+  function buildMarketCandles(symbolKey, tfKey) {
+    const meta = MKT_ASSETS[symbolKey] || MKT_ASSETS.NVDA;
+    const count = tfKey === '1D' ? 28 : tfKey === '1W' ? 32 : tfKey === '3M' ? 42 : 34;
+    let seed = symbolKey.split('').reduce((a, c) => a + c.charCodeAt(0) * 19, tfKey.charCodeAt(0) * 31);
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const tfScale = tfKey === '1D' ? 0.35 : tfKey === '1W' ? 0.65 : tfKey === '3M' ? 1.55 : 1.0;
+    const candles = [];
+    let price = meta.base * (0.94 + rand() * 0.05);
+    const now = Date.now();
+    const stepMs = tfKey === '1D' ? 3600000 : tfKey === '1W' ? 6 * 3600000 : tfKey === '3M' ? 2 * 86400000 : 86400000;
+
+    for (let i = 0; i < count; i++) {
+      const isStressZone = i >= count - 4;
+      let drift = (rand() - 0.48) * meta.vol * tfScale;
+      if (isStressZone) {
+        const shockFactor = (state.stressOil * meta.betaOil + state.stressDelay * meta.betaDelay + state.stressRates * meta.betaRates) / 4;
+        drift += meta.base * shockFactor;
+      }
+      const open = price;
+      const close = Math.max(meta.base * 0.55, open + drift);
+      const wickHi = Math.abs(drift) * 0.55 + rand() * meta.vol * 0.55 * tfScale;
+      const wickLo = Math.abs(drift) * 0.55 + rand() * meta.vol * 0.55 * tfScale;
+      const high = Math.max(open, close) + wickHi;
+      const low = Math.max(0.01, Math.min(open, close) - wickLo);
+      const volume = Math.round((35 + rand() * 65) * (isStressZone ? 1.45 : 1.0));
+      const d = new Date(now - (count - 1 - i) * stepMs);
+      const label = tfKey === '1D'
+        ? `${String(d.getUTCHours()).padStart(2, '0')}:00`
+        : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      candles.push({ open, high, low, close, volume, label, isStressZone });
+      price = close;
+    }
+    return { meta, candles };
+  }
+
+  function drawFinanceCandlestickChart(canvasEl) {
+    if (!canvasEl) return;
+    const rect = canvasEl.getBoundingClientRect();
+    if (rect.width < 80 || rect.height < 80) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    canvasEl.width = w * dpr;
+    canvasEl.height = h * dpr;
+    const ctx = canvasEl.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const light = state.uiMode === 'light';
+    const { meta, candles } = buildMarketCandles(state.mktSymbol, state.mktTf);
+    const padL = 10, padR = 58, padT = 14, padB = 22;
+    const plotW = Math.max(40, w - padL - padR);
+    const plotH = Math.max(40, h - padT - padB);
+    const volH = Math.round(plotH * 0.18);
+    const priceH = plotH - volH - 8;
+
+    let minP = Infinity, maxP = -Infinity, maxVol = 1;
+    candles.forEach((c) => {
+      if (c.low < minP) minP = c.low;
+      if (c.high > maxP) maxP = c.high;
+      if (c.volume > maxVol) maxVol = c.volume;
+    });
+    const padRange = Math.max((maxP - minP) * 0.12, meta.base * 0.004);
+    minP -= padRange;
+    maxP += padRange;
+    const toY = (v) => padT + ((maxP - v) / Math.max(1e-6, maxP - minP)) * priceH;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Highlight right-hand stress-projection 4-candle zone
+    const stressStartX = padL + ((candles.length - 4) / candles.length) * plotW;
+    ctx.fillStyle = light ? 'rgba(245, 158, 11, 0.08)' : 'rgba(245, 158, 11, 0.07)';
+    ctx.fillRect(stressStartX, padT, padL + plotW - stressStartX, plotH);
+    ctx.font = '800 8px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#f59e0b';
+    ctx.textAlign = 'right';
+    ctx.fillText('STRESS MODEL ZONE', padL + plotW - 4, padT + 10);
+
+    // Horizontal grid & right axis price labels
+    ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.font = '700 8.5px "JetBrains Mono", monospace';
+    ctx.fillStyle = light ? '#475569' : '#94a3b8';
+    ctx.textAlign = 'left';
+    for (let g = 0; g <= 4; g++) {
+      const y = padT + (g / 4) * priceH;
+      const val = maxP - (g / 4) * (maxP - minP);
+      ctx.beginPath();
+      ctx.setLineDash([3, 3]);
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText(`${meta.unit}${val.toFixed(meta.decimals)}`, padL + plotW + 6, y + 3);
+    }
+
+    const slotW = plotW / candles.length;
+    const bodyW = Math.max(3, Math.min(12, slotW * 0.62));
+
+    // Volume histogram at bottom
+    candles.forEach((c, idx) => {
+      const xCenter = padL + (idx + 0.5) * slotW;
+      const up = c.close >= c.open;
+      const vh = (c.volume / maxVol) * volH;
+      ctx.fillStyle = up ? 'rgba(16, 185, 129, 0.28)' : 'rgba(255, 45, 85, 0.28)';
+      ctx.fillRect(xCenter - bodyW / 2, padT + plotH - vh, bodyW, vh);
+    });
+
+    // Draw either Candlesticks or Area Line
+    if (state.mktType === 'line') {
+      ctx.beginPath();
+      candles.forEach((c, idx) => {
+        const x = padL + (idx + 0.5) * slotW;
+        const y = toY(c.close);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#00f5ff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineTo(padL + (candles.length - 0.5) * slotW, padT + priceH);
+      ctx.lineTo(padL + 0.5 * slotW, padT + priceH);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + priceH);
+      grad.addColorStop(0, 'rgba(0, 245, 255, 0.26)');
+      grad.addColorStop(1, 'rgba(0, 245, 255, 0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    } else {
+      candles.forEach((c, idx) => {
+        const x = padL + (idx + 0.5) * slotW;
+        const up = c.close >= c.open;
+        const col = up ? '#10b981' : '#ff2d55';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(x, toY(c.high));
+        ctx.lineTo(x, toY(c.low));
+        ctx.stroke();
+
+        const yTop = toY(Math.max(c.open, c.close));
+        const yBot = toY(Math.min(c.open, c.close));
+        ctx.fillStyle = col;
+        ctx.fillRect(x - bodyW / 2, yTop, bodyW, Math.max(2, yBot - yTop));
+      });
+    }
+
+    // Optional SMA-10 Overlay Curve
+    if (state.mktShowSma) {
+      ctx.beginPath();
+      let started = false;
+      for (let i = 4; i < candles.length; i++) {
+        const win = candles.slice(Math.max(0, i - 9), i + 1);
+        const avg = win.reduce((s, x) => s + x.close, 0) / win.length;
+        const x = padL + (i + 0.5) * slotW;
+        const y = toY(avg);
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    // Bottom Time Labels
+    ctx.fillStyle = light ? '#64748b' : '#7c8da5';
+    ctx.font = '700 8px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    const labelStep = Math.max(1, Math.floor(candles.length / 6));
+    for (let i = 0; i < candles.length; i += labelStep) {
+      const x = padL + (i + 0.5) * slotW;
+      ctx.fillText(candles[i].label, x, h - 6);
+    }
+
+    // Crosshair + OHLC Readout
+    const hoverIdx = state.mktHoverIdx >= 0 && state.mktHoverIdx < candles.length ? state.mktHoverIdx : candles.length - 1;
+    const hc = candles[hoverIdx];
+    if (state.mktHoverIdx >= 0) {
+      const hx = padL + (hoverIdx + 0.5) * slotW;
+      const hy = toY(hc.close);
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.55)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH);
+      ctx.moveTo(padL, hy); ctx.lineTo(padL + plotW, hy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const lastC = candles[candles.length - 1];
+    const firstC = candles[0];
+    const chgPct = (((lastC.close - firstC.open) / firstC.open) * 100).toFixed(2);
+    const ohlcEl = document.getElementById('dm-mkt-ohlc-bar');
+    const pxBadgeEl = document.getElementById('dm-mkt-live-badge');
+    if (ohlcEl && hc) {
+      ohlcEl.innerHTML = `<span>${hc.label}</span><span>O <b>${meta.unit}${hc.open.toFixed(meta.decimals)}</b></span><span>H <b>${meta.unit}${hc.high.toFixed(meta.decimals)}</b></span><span>L <b>${meta.unit}${hc.low.toFixed(meta.decimals)}</b></span><span>C <b>${meta.unit}${hc.close.toFixed(meta.decimals)}</b></span><span>VOL <b>${hc.volume}K</b></span>`;
+    }
+    if (pxBadgeEl) {
+      const pos = Number(chgPct) >= 0;
+      pxBadgeEl.innerHTML = `<strong style="color:${pos ? '#10b981' : '#ff2d55'};font-size:11.5px;">${meta.unit}${lastC.close.toFixed(meta.decimals)} (${pos ? '+' : ''}${chgPct}%)</strong>`;
+    }
+  }
+
   function renderNativeWorkspace() {
     const pr = PRESETS[state.presetId] || PRESETS.business;
+    const hasCustomView = Boolean(pr.nativeView && pr.nativeView !== 'globe');
     const effectiveView = state.stageMode === 'globe' ? 'globe' : (pr.nativeView || 'globe');
     const panel = document.getElementById('dm-native-panel');
     const canvasEl = document.getElementById('dm-map-canvas');
@@ -1158,14 +1400,18 @@ Heathrow Cargo Feeder,51.470,-0.454,TRANSIT,Nominal,Dedicated SLA fleet dispatch
     const zoomEl = document.getElementById('dm-zoom-box');
     const dockEl = document.getElementById('dm-dock');
     const hudHint = document.getElementById('dm-stage-mode-hint');
+    const viewSwitch = document.querySelector('.dm-view-switch');
     const nativeBtn = document.getElementById('dm-vs-native');
     const globeBtn = document.getElementById('dm-vs-globe');
 
-    if (nativeBtn) {
+    if (viewSwitch) {
+      viewSwitch.style.display = hasCustomView ? 'inline-flex' : 'none';
+    }
+    if (nativeBtn && hasCustomView) {
       nativeBtn.textContent = `◈ ${pr.nativeLabel || 'Industry View'}`;
       nativeBtn.classList.toggle('active', state.stageMode !== 'globe');
     }
-    if (globeBtn) globeBtn.classList.toggle('active', state.stageMode === 'globe');
+    if (globeBtn) globeBtn.classList.toggle('active', !hasCustomView || state.stageMode === 'globe');
 
     const isGlobe = effectiveView === 'globe';
     if (panel) panel.classList.toggle('open', !isGlobe);
@@ -1263,43 +1509,70 @@ Heathrow Cargo Feeder,51.470,-0.454,TRANSIT,Nominal,Dedicated SLA fleet dispatch
         <div class="dm-nt-banner">
           <div>
             <div class="dm-nt-kicker">◈ QUANTITATIVE PORTFOLIO RISK &amp; UNDERWRITING TERMINAL</div>
-            <div class="dm-nt-title">Real-Time Stress-Test Engine · Drag Sliders to Recalculate VaR &amp; Hedges</div>
+            <div class="dm-nt-title">Real-Time Stress-Test Engine · Drag Sliders to Recalculate VaR, Hedges &amp; Live Markets</div>
           </div>
-          <div style="font-size:12px;font-weight:800;color:#f59e0b;">Portfolio 99% VaR: $${totalVar}M</div>
+          <div id="dm-risk-var-readout" style="font-size:12px;font-weight:800;color:#f59e0b;">Portfolio 99% VaR: $${totalVar}M</div>
         </div>
 
         <div class="dm-nt-grid3">
           <div class="dm-nt-card">
             <div class="dm-slider-row">
-              <div class="dm-slider-head"><span>Brent Oil Shock</span><strong style="color:#f59e0b;">+${state.stressOil}%</strong></div>
+              <div class="dm-slider-head"><span>Brent Oil Shock</span><strong id="dm-lbl-oil" style="color:#f59e0b;">+${state.stressOil}%</strong></div>
               <input type="range" id="dm-sl-oil" class="dm-slider-input" min="-10" max="40" value="${state.stressOil}"/>
             </div>
             <div class="dm-slider-row">
-              <div class="dm-slider-head"><span>Red Sea Freight Delay</span><strong style="color:#ff2d55;">+${state.stressDelay} days</strong></div>
+              <div class="dm-slider-head"><span>Red Sea Freight Delay</span><strong id="dm-lbl-delay" style="color:#ff2d55;">+${state.stressDelay} days</strong></div>
               <input type="range" id="dm-sl-delay" class="dm-slider-input" min="0" max="21" value="${state.stressDelay}"/>
             </div>
             <div class="dm-slider-row">
-              <div class="dm-slider-head"><span>Central Bank Move</span><strong style="color:#38bdf8;">${state.stressRates > 0 ? '+' : ''}${state.stressRates} bps</strong></div>
+              <div class="dm-slider-head"><span>Central Bank Move</span><strong id="dm-lbl-rates" style="color:#38bdf8;">${state.stressRates > 0 ? '+' : ''}${state.stressRates} bps</strong></div>
               <input type="range" id="dm-sl-rates" class="dm-slider-input" min="-100" max="100" step="5" value="${state.stressRates}"/>
             </div>
           </div>
 
           <div class="dm-nt-card">
             <div class="dm-nt-card-head"><span>Sector Sensitivity (Stressed NAV Δ)</span><span>Live</span></div>
-            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Semiconductors (Taiwan)</span><strong style="color:#ff2d55;">-${semiHit}%</strong></div>
-            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${Math.min(100, Number(semiHit) * 5)}%;background:#ff2d55;"></div></div>
-            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Maritime &amp; Reinsurance</span><strong style="color:#f59e0b;">-${logisticsHit}%</strong></div>
-            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${Math.min(100, Number(logisticsHit) * 5)}%;background:#f59e0b;"></div></div>
-            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Energy &amp; LNG Infrastructure</span><strong style="color:${Number(energyBoost) >= 0 ? '#10b981' : '#f59e0b'};">${Number(energyBoost) >= 0 ? '+' : ''}${energyBoost}%</strong></div>
-            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${Math.min(100, Math.abs(Number(energyBoost)) * 6)}%;background:#10b981;"></div></div>
+            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Semiconductors (Taiwan)</span><strong id="dm-sens-semi" style="color:#ff2d55;">-${semiHit}%</strong></div>
+            <div class="dm-nt-bar-track"><div id="dm-bar-semi" class="dm-nt-bar-fill" style="width:${Math.min(100, Number(semiHit) * 5)}%;background:#ff2d55;"></div></div>
+            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Maritime &amp; Reinsurance</span><strong id="dm-sens-log" style="color:#f59e0b;">-${logisticsHit}%</strong></div>
+            <div class="dm-nt-bar-track"><div id="dm-bar-log" class="dm-nt-bar-fill" style="width:${Math.min(100, Number(logisticsHit) * 5)}%;background:#f59e0b;"></div></div>
+            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Energy &amp; LNG Infrastructure</span><strong id="dm-sens-eng" style="color:${Number(energyBoost) >= 0 ? '#10b981' : '#f59e0b'};">${Number(energyBoost) >= 0 ? '+' : ''}${energyBoost}%</strong></div>
+            <div class="dm-nt-bar-track"><div id="dm-bar-eng" class="dm-nt-bar-fill" style="width:${Math.min(100, Math.abs(Number(energyBoost)) * 6)}%;background:#10b981;"></div></div>
           </div>
 
           <div class="dm-nt-card">
             <div class="dm-nt-card-head"><span>Automated Mandate Action</span><span style="color:#00f5ff;">IC Memo Q3</span></div>
-            <p style="font-size:9.8px;color:var(--dm-muted);line-height:1.5;">Under stressed +${state.stressDelay}d freight &amp; +${state.stressOil}% energy scenario, semi lead-times exceed 14w threshold (${doneSet.has('SEMI-HEDGE') ? '40% Collar Active' : 'Put Collar Recommended'}).</p>
+            <p id="dm-mandate-copy" style="font-size:9.8px;color:var(--dm-muted);line-height:1.5;">Under stressed +${state.stressDelay}d freight &amp; +${state.stressOil}% energy scenario, semi lead-times exceed 14w threshold (${doneSet.has('SEMI-HEDGE') ? '40% Collar Active' : 'Put Collar Recommended'}).</p>
             <button type="button" class="dm-mini-btn ${doneSet.has('SEMI-HEDGE') ? 'done' : 'primary'}" data-nt-op="SEMI-HEDGE">
               ${doneSet.has('SEMI-HEDGE') ? '✓ 40% Downside Put Collar Armed' : '⚡ Arm 40% Semi Put Collar'}
             </button>
+          </div>
+        </div>
+
+        <!-- Interactive Live Market & Candlestick Monitor Window -->
+        <div class="dm-mkt-card">
+          <div class="dm-mkt-top">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="dm-mkt-tabs">
+                ${Object.keys(MKT_ASSETS).map((sym) => `
+                  <button type="button" class="dm-mkt-btn ${state.mktSymbol === sym ? 'active' : ''}" data-mktsym="${sym}">${sym}</button>
+                `).join('')}
+              </div>
+              <span id="dm-mkt-live-badge"></span>
+            </div>
+            <div class="dm-mkt-ctrls">
+              ${['1D', '1W', '1M', '3M'].map((tf) => `
+                <button type="button" class="dm-mkt-btn ${state.mktTf === tf ? 'active' : ''}" data-mkttf="${tf}">${tf}</button>
+              `).join('')}
+              <span style="width:1px;height:14px;background:var(--dm-border);margin:0 2px;"></span>
+              <button type="button" class="dm-mkt-btn ${state.mktType === 'candles' ? 'active' : ''}" data-mkttype="candles">Candles</button>
+              <button type="button" class="dm-mkt-btn ${state.mktType === 'line' ? 'active' : ''}" data-mkttype="line">Line</button>
+              <button type="button" class="dm-mkt-btn ${state.mktShowSma ? 'active' : ''}" id="dm-mkt-sma-btn">SMA-10</button>
+            </div>
+          </div>
+          <div class="dm-mkt-ohlc" id="dm-mkt-ohlc-bar"></div>
+          <div class="dm-mkt-canvas-wrap">
+            <canvas id="dm-finance-chart" aria-label="Interactive Candlestick Market Monitor"></canvas>
           </div>
         </div>
       `;
@@ -1534,12 +1807,82 @@ Heathrow Cargo Feeder,51.470,-0.454,TRANSIT,Nominal,Dedicated SLA fleet dispatch
       runPrivateAiQuery('Which client AI deployments face sub-15-day statutory reporting clocks in Germany and California?');
     });
 
+    const finCanvas = panel.querySelector('#dm-finance-chart');
+    const syncStressUi = () => {
+      const oilShockImpact = state.stressOil * 0.42;
+      const freightImpact = state.stressDelay * 0.85;
+      const rateImpact = Math.abs(state.stressRates) * 0.032;
+      const totalVar = (42.5 + oilShockImpact + freightImpact + rateImpact).toFixed(1);
+      const semiHit = (4.2 + state.stressOil * 0.14 + state.stressDelay * 0.25).toFixed(1);
+      const energyBoost = (state.stressOil * 0.36 - 1.2).toFixed(1);
+      const logisticsHit = (1.8 + state.stressDelay * 0.55).toFixed(1);
+
+      const varEl = panel.querySelector('#dm-risk-var-readout');
+      const lblOil = panel.querySelector('#dm-lbl-oil');
+      const lblDelay = panel.querySelector('#dm-lbl-delay');
+      const lblRates = panel.querySelector('#dm-lbl-rates');
+      const sSemi = panel.querySelector('#dm-sens-semi');
+      const bSemi = panel.querySelector('#dm-bar-semi');
+      const sLog = panel.querySelector('#dm-sens-log');
+      const bLog = panel.querySelector('#dm-bar-log');
+      const sEng = panel.querySelector('#dm-sens-eng');
+      const bEng = panel.querySelector('#dm-bar-eng');
+      const mand = panel.querySelector('#dm-mandate-copy');
+
+      if (varEl) varEl.textContent = `Portfolio 99% VaR: $${totalVar}M`;
+      if (lblOil) lblOil.textContent = `${state.stressOil >= 0 ? '+' : ''}${state.stressOil}%`;
+      if (lblDelay) lblDelay.textContent = `+${state.stressDelay} days`;
+      if (lblRates) lblRates.textContent = `${state.stressRates > 0 ? '+' : ''}${state.stressRates} bps`;
+      if (sSemi) sSemi.textContent = `-${semiHit}%`;
+      if (bSemi) bSemi.style.width = `${Math.min(100, Number(semiHit) * 5)}%`;
+      if (sLog) sLog.textContent = `-${logisticsHit}%`;
+      if (bLog) bLog.style.width = `${Math.min(100, Number(logisticsHit) * 5)}%`;
+      if (sEng) {
+        sEng.textContent = `${Number(energyBoost) >= 0 ? '+' : ''}${energyBoost}%`;
+        sEng.style.color = Number(energyBoost) >= 0 ? '#10b981' : '#f59e0b';
+      }
+      if (bEng) bEng.style.width = `${Math.min(100, Math.abs(Number(energyBoost)) * 6)}%`;
+      if (mand) mand.textContent = `Under stressed +${state.stressDelay}d freight & +${state.stressOil}% energy scenario, semi lead-times exceed 14w threshold (${doneSet.has('SEMI-HEDGE') ? '40% Collar Active' : 'Put Collar Recommended'}).`;
+      if (finCanvas) drawFinanceCandlestickChart(finCanvas);
+    };
+
     const slOil = panel.querySelector('#dm-sl-oil');
     const slDelay = panel.querySelector('#dm-sl-delay');
     const slRates = panel.querySelector('#dm-sl-rates');
-    if (slOil) slOil.addEventListener('input', (e) => { state.stressOil = Number(e.target.value); renderNativeWorkspace(); });
-    if (slDelay) slDelay.addEventListener('input', (e) => { state.stressDelay = Number(e.target.value); renderNativeWorkspace(); });
-    if (slRates) slRates.addEventListener('input', (e) => { state.stressRates = Number(e.target.value); renderNativeWorkspace(); });
+    if (slOil) slOil.addEventListener('input', (e) => { state.stressOil = Number(e.target.value); syncStressUi(); });
+    if (slDelay) slDelay.addEventListener('input', (e) => { state.stressDelay = Number(e.target.value); syncStressUi(); });
+    if (slRates) slRates.addEventListener('input', (e) => { state.stressRates = Number(e.target.value); syncStressUi(); });
+
+    if (finCanvas) {
+      requestAnimationFrame(() => drawFinanceCandlestickChart(finCanvas));
+      finCanvas.addEventListener('pointermove', (e) => {
+        const rect = finCanvas.getBoundingClientRect();
+        const padL = 10, padR = 58;
+        const plotW = Math.max(40, rect.width - padL - padR);
+        const mx = e.clientX - rect.left - padL;
+        const count = buildMarketCandles(state.mktSymbol, state.mktTf).candles.length;
+        if (mx < 0 || mx > plotW) state.mktHoverIdx = -1;
+        else state.mktHoverIdx = Math.min(count - 1, Math.max(0, Math.floor((mx / plotW) * count)));
+        drawFinanceCandlestickChart(finCanvas);
+      });
+      finCanvas.addEventListener('pointerleave', () => {
+        state.mktHoverIdx = -1;
+        drawFinanceCandlestickChart(finCanvas);
+      });
+    }
+    panel.querySelectorAll('[data-mktsym]').forEach((b) => {
+      b.addEventListener('click', () => { state.mktSymbol = b.dataset.mktsym; state.mktHoverIdx = -1; renderNativeWorkspace(); });
+    });
+    panel.querySelectorAll('[data-mkttf]').forEach((b) => {
+      b.addEventListener('click', () => { state.mktTf = b.dataset.mkttf; state.mktHoverIdx = -1; renderNativeWorkspace(); });
+    });
+    panel.querySelectorAll('[data-mkttype]').forEach((b) => {
+      b.addEventListener('click', () => { state.mktType = b.dataset.mkttype; renderNativeWorkspace(); });
+    });
+    panel.querySelector('#dm-mkt-sma-btn')?.addEventListener('click', () => {
+      state.mktShowSma = !state.mktShowSma;
+      renderNativeWorkspace();
+    });
   }
 
   function renderSparkSvg(arr) {

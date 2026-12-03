@@ -293,9 +293,41 @@
     .dm-map-hud-tl {
       position: absolute; top: 12px; left: 12px; z-index: 8; display: flex; gap: 6px; align-items: center;
       background: var(--dm-panel); border: 1px solid var(--dm-border); border-radius: 8px; padding: 5px 9px;
-      font-size: 8.8px; font-weight: 700; color: var(--dm-muted); max-width: calc(100% - 24px);
+      font-size: 8.8px; font-weight: 700; color: var(--dm-muted); max-width: calc(100% - 255px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .dm-map-hud-tl b { color: var(--dm-accent); }
+
+    /* Interactive Finance Candlestick Market Monitor */
+    .dm-mkt-card {
+      background: var(--dm-card); border: 1px solid var(--dm-border); border-radius: 10px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .dm-mkt-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .dm-mkt-tabs, .dm-mkt-ctrls {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .dm-mkt-btn {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--dm-border); background: transparent;
+      color: var(--dm-muted); font-family: inherit; font-size: 9px; font-weight: 800; cursor: pointer;
+    }
+    .dm-mkt-btn.active {
+      border-color: var(--dm-accent); background: rgba(var(--dm-accent-rgb), 0.16); color: var(--dm-text);
+    }
+    .dm-mkt-ohlc {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 9px;
+      color: var(--dm-muted); padding: 4px 8px; border-radius: 6px;
+      background: rgba(148, 163, 184, 0.06); border: 1px solid var(--dm-border);
+    }
+    .dm-mkt-ohlc b { color: var(--dm-text); font-weight: 800; }
+    .dm-mkt-canvas-wrap {
+      position: relative; width: 100%; height: 225px;
+    }
+    #dm-finance-chart {
+      width: 100%; height: 100%; display: block; cursor: crosshair;
+    }
 
     .dm-legend {
       position: absolute; bottom: 56px; left: 12px; z-index: 8; display: flex; gap: 8px; align-items: center;

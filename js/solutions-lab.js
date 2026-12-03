@@ -987,82 +987,163 @@ const SOV_DEMO_LOOM_URL = '';
       selectIndustry('logistics', true);
     }
 
-    /* ── HYPER-LOCAL CITY, PORT & REGIONAL GRID COMMAND + RBAC PERMISSIONED RAG ── */
+    /* ── HYPER-LOCAL CITY, PORT & REGIONAL REAL-MAP COMMAND + RBAC PERMISSIONED RAG ── */
     const localRoot = document.getElementById('local-cmd-root');
     if (localRoot) {
       const LOCAL_SITES = {
         london: {
           id: 'london',
-          tab: '🇬🇧 Greater London · City & Grid',
-          kicker: 'METROPOLITAN GRID, BARRIER & FLEET OPS',
-          title: 'Greater London Corridor Command',
-          metricTitle: 'Borough Substation & Barrier Telemetry',
+          tab: '🇬🇧 Greater London · City Fleet & Grid',
+          kicker: 'METROPOLITAN FLEET, CORRIDOR TRAFFIC & GRID OPS',
+          title: 'Greater London Corridor & Fleet Command',
+          centerLat: 51.507,
+          centerLon: -0.145,
+          defaultZoom: 11,
+          minZoom: 10,
+          maxZoom: 14,
+          metricTitle: 'Borough Corridor & Substation Telemetry',
           bars: [
             { label: 'Canary Wharf E14 Feeder', val: '94% Load', pct: 94, col: '#ff2d55' },
             { label: 'Thames Barrier Sec-2 Surge', val: '+1.4m AOD', pct: 76, col: '#f59e0b' },
-            { label: 'West London Vans SLA', val: '11m / 15m', pct: 84, col: '#34d399' }
+            { label: 'London Fleet SLA (24 Vans)', val: '96.4% On-Time', pct: 92, col: '#34d399' }
           ],
-          stressLabel: 'Evening Peak Demand Surge',
+          stressLabel: 'City Peak Traffic & Grid Load',
           stressUnit: '% Load',
-          stressMin: 60, stressMax: 105, stressDefault: 94,
-          svg: (stress, mitigated) => `
-            <svg viewBox="0 0 520 230" style="width:100%;height:auto;display:block;border-radius:10px;background:#040a18;border:1px solid rgba(52,211,153,0.22);">
-              <path d="M 20,160 Q 120,145 190,128 T 320,115 T 430,126 L 500,132" fill="none" stroke="rgba(56,189,248,0.65)" stroke-width="8" stroke-linecap="round"/>
-              <line x1="95" y1="128" x2="250" y2="112" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
-              <line x1="250" y1="112" x2="360" y2="104" stroke="${mitigated ? '#34d399' : (stress >= 90 ? '#ff2d55' : '#f59e0b')}" stroke-width="2.6"/>
-              <line x1="360" y1="104" x2="445" y2="122" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>
-              <circle cx="95" cy="128" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
-              <text x="95" y="108" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">HEATHROW FLEET</text>
-              <circle cx="250" cy="112" r="9" fill="#00f5ff" stroke="#fff" stroke-width="1.5"/>
-              <text x="250" y="92" text-anchor="middle" fill="#00f5ff" font-size="9" font-weight="800">WESTMINSTER HQ</text>
-              <circle cx="360" cy="104" r="${mitigated ? 10 : 13}" fill="${mitigated ? '#34d399' : (stress >= 90 ? '#ff2d55' : '#f59e0b')}" stroke="#fff" stroke-width="1.8"/>
-              <text x="360" y="79" text-anchor="middle" fill="${mitigated ? '#34d399' : '#ff2d55'}" font-size="9.5" font-weight="800">CANARY WHARF (${mitigated ? '72%' : stress + '%'})</text>
-              <circle cx="445" cy="122" r="9" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
-              <text x="445" y="156" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">BARRIER SEC-2</text>
-            </svg>`,
+          stressMin: 60,
+          stressMax: 105,
+          stressDefault: 92,
+          radarZones: [
+            { lat: 51.545, lon: -0.27, rKm: 6.5, label: 'NW London Squall Cell', col: 'rgba(56,189,248,0.28)' },
+            { lat: 51.485, lon: 0.04, rKm: 7.2, label: 'Thames Estuary Rain Band', col: 'rgba(6,182,212,0.26)' }
+          ],
+          geofences: [
+            { lat: 51.5054, lon: -0.0235, rKm: 3.4, label: 'E14 Thermal & Docklands Zone', alert: true },
+            { lat: 51.4976, lon: 0.0369, rKm: 3.0, label: 'Thames Barrier Surge Perimeter', alert: false }
+          ],
+          facilities: [
+            { id: 'f-lhr', kind: 'DEPOT', label: 'Heathrow Cargo M4', sub: 'West Hub · 14 Cold-Chain Vans', lat: 51.471, lon: -0.442, col: '#38bdf8' },
+            { id: 'f-pr', kind: 'DEPOT', label: 'Park Royal Hub', sub: 'A40 Logistics · 10 EV Vans', lat: 51.531, lon: -0.264, col: '#00f5ff' },
+            { id: 'f-west', kind: 'HQ', label: 'Westminster Grid HQ', sub: 'Primary Control Desk', lat: 51.501, lon: -0.125, col: '#00f5ff' },
+            { id: 'f-city', kind: 'CLIENT', label: 'Bishopsgate Clearing', labelPos: 'bottom', sub: 'SLA Window T-12m', lat: 51.516, lon: -0.081, col: '#a855f7' },
+            { id: 'f-e14', kind: 'SUBSTATION', label: 'Canary Wharf E14', sub: 'Feeder Thermal Alert', lat: 51.5054, lon: -0.0235, col: '#ff2d55', hot: true },
+            { id: 'f-bar', kind: 'BARRIER', label: 'Thames Barrier Sec-2', sub: 'Tidal Surge +1.4m AOD', lat: 51.4976, lon: 0.0369, col: '#f59e0b' }
+          ],
+          routes: [
+            {
+              id: 'rt-m4',
+              name: 'M4 / A4 Westway Arterial',
+              col: '#38bdf8',
+              congested: false,
+              pts: [[51.471, -0.442], [51.488, -0.325], [51.492, -0.224], [51.499, -0.175], [51.501, -0.125]]
+            },
+            {
+              id: 'rt-a40',
+              name: 'A40 / Marylebone Freight',
+              col: '#00f5ff',
+              congested: false,
+              pts: [[51.531, -0.264], [51.524, -0.195], [51.522, -0.155], [51.519, -0.112], [51.516, -0.081]]
+            },
+            {
+              id: 'rt-e14',
+              name: 'Limehouse Link → E14 Ring',
+              col: '#ff2d55',
+              congested: true,
+              pts: [[51.516, -0.081], [51.511, -0.055], [51.508, -0.036], [51.5054, -0.0235], [51.508, 0.021], [51.519, 0.072]]
+            },
+            {
+              id: 'rt-a2',
+              name: 'Greenwich / Barrier Corridor',
+              col: '#f59e0b',
+              congested: true,
+              pts: [[51.501, -0.125], [51.496, -0.078], [51.488, -0.032], [51.485, 0.005], [51.4976, 0.0369]]
+            }
+          ],
+          units: [
+            { id: 'VAN-LON-04', kind: 'DELIVERY VAN', label: 'VAN-LON-04', routeIdx: 1, phase: 0.12, speed: 0.048, cargo: 'Medical Cryo Drop · ETA 9m', status: 'ON SCHEDULE', col: '#00f5ff' },
+            { id: 'VAN-LON-11', kind: 'FLEET EV', label: 'VAN-LON-11', routeIdx: 0, phase: 0.44, speed: 0.042, cargo: 'West Corridor Express · 38 km/h', status: 'NOMINAL', col: '#38bdf8' },
+            { id: 'VAN-LON-19', kind: 'PRIORITY VAN', label: 'VAN-LON-19', routeIdx: 2, phase: 0.36, speed: 0.034, cargo: 'Docklands UPS Bypass · Load 94%', status: 'REROUTING', col: '#ff2d55', hot: true },
+            { id: 'VAN-LON-27', kind: 'CARGO VAN', label: 'VAN-LON-27', routeIdx: 3, phase: 0.65, speed: 0.039, cargo: 'Greenwich Barrier Supply', status: 'MONITOR', col: '#f59e0b' },
+            { id: 'GRID-ENG-02', kind: 'GRID CREW', label: 'GRID-ENG-02', routeIdx: 2, phase: 0.78, speed: 0.052, cargo: 'Beckton 18 MW Transfer Crew', status: 'DISPATCHED', col: '#34d399' }
+          ],
           rbac: {
             executive: '<strong>[CFO / EXEC CLEARANCE]</strong> Shifting 18 MW from Beckton Ring avoids <strong>£142,000</strong> SLA penalty across 3 Docklands clearing data centers; Q4 substation reinforcement CAPEX stands at <strong>£1.85M approved</strong>.',
-            ops: '<strong>[SITE OPS MANAGER]</strong> Execute <strong>SOP GRID-LON-04</strong> breaker transfer on Feeder E14-B; target load = <strong>72%</strong>. Financial CAPEX & trading-desk SLA penalty schedules are masked under OPS RBAC.',
-            auditor: '<strong>[EXTERNAL AUDITOR]</strong> Ofgem N-1 compliance verified across trailing 90 days · Checksum <code>sha256:9b41…e82a</code>. Live breaker control & commercial contract figures redacted.'
+            ops: '<strong>[SITE OPS MANAGER]</strong> Execute <strong>SOP GRID-LON-04</strong> breaker transfer on Feeder E14-B &amp; divert <code>VAN-LON-19</code> via A13 bypass (target ETA 11m). CAPEX &amp; commercial penalty figures masked under OPS RBAC.',
+            auditor: '<strong>[EXTERNAL AUDITOR]</strong> Ofgem N-1 compliance verified across trailing 90 days · Checksum <code>sha256:9b41…e82a</code>. Live dispatch commands and contract values redacted.'
           }
         },
         rotterdam: {
           id: 'rotterdam',
-          tab: '🇳🇱 Port of Rotterdam · Terminal Ops',
-          kicker: 'PORT GATE, BERTH & COLD-CHAIN TERMINAL',
+          tab: '🇳🇱 Port of Rotterdam · Berth & Reefer',
+          kicker: 'PORT GATE, MARITIME TRAFFIC & COLD-CHAIN TERMINAL',
           title: 'Maasvlakte II – Europoort – Gate-4 Terminal',
+          centerLat: 51.932,
+          centerLon: 4.215,
+          defaultZoom: 11,
+          minZoom: 9,
+          maxZoom: 13,
           metricTitle: 'Berth & Reefer Queue Utilization',
           bars: [
             { label: 'Gate-4 Pharma Reefers (14x)', val: 'EUR 1,210/d/box', pct: 89, col: '#ff2d55' },
             { label: 'Deep-Sea Crane Berth Utilization', val: '82% Cap', pct: 82, col: '#38bdf8' },
-            { label: 'Inland Barge & Rail Turnaround', val: '3.4 hrs Avg', pct: 91, col: '#34d399' }
+            { label: 'Inland Barge & A15 Freight', val: '3.4 hrs Avg', pct: 91, col: '#34d399' }
           ],
           stressLabel: 'Customs Inspection Hold',
           stressUnit: ' Hours',
-          stressMin: 12, stressMax: 96, stressDefault: 72,
-          svg: (stress, mitigated) => `
-            <svg viewBox="0 0 520 230" style="width:100%;height:auto;display:block;border-radius:10px;background:#040a18;border:1px solid rgba(56,189,248,0.22);">
-              <path d="M 15,85 L 220,95 L 365,120 L 505,135 L 505,175 L 15,150 Z" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
-              <rect x="65" y="102" width="110" height="32" rx="6" fill="rgba(16,185,129,0.2)" stroke="#34d399" stroke-width="1.5"/>
-              <text x="120" y="122" text-anchor="middle" fill="#34d399" font-size="9" font-weight="800">MAASVLAKTE BERTH</text>
-              <rect x="215" y="108" width="115" height="34" rx="6" fill="${mitigated ? 'rgba(16,185,129,0.2)' : 'rgba(255,45,85,0.22)'}" stroke="${mitigated ? '#34d399' : '#ff2d55'}" stroke-width="1.8"/>
-              <text x="272" y="129" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">GATE-4 (${mitigated ? 'CLEARED' : stress + 'h HOLD'})</text>
-              <rect x="370" y="126" width="110" height="32" rx="6" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="425" y="146" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">RAIL / BARGE EXIT</text>
-              <line x1="175" y1="118" x2="215" y2="125" stroke="#00f5ff" stroke-width="2.2"/>
-              <line x1="330" y1="125" x2="370" y2="140" stroke="${mitigated ? '#34d399' : '#f59e0b'}" stroke-width="2.2" stroke-dasharray="4 3"/>
-            </svg>`,
+          stressMin: 12,
+          stressMax: 96,
+          stressDefault: 72,
+          radarZones: [
+            { lat: 51.96, lon: 4.02, rKm: 7.5, label: 'North Sea Swell Cell (28 kt)', col: 'rgba(56,189,248,0.28)' }
+          ],
+          geofences: [
+            { lat: 51.946, lon: 4.115, rKm: 4.2, label: 'Gate-4 Reefer Backlog Zone', alert: true },
+            { lat: 51.962, lon: 4.018, rKm: 4.8, label: 'Maasvlakte Deepwater Entry', alert: false }
+          ],
+          facilities: [
+            { id: 'r-mv2', kind: 'BERTH', label: 'Maasvlakte II Berth', sub: '2x Ultra-Large Container Ships', lat: 51.962, lon: 4.018, col: '#34d399' },
+            { id: 'r-ep', kind: 'TERMINAL', label: 'Europoort Terminal', sub: 'LNG & Energy Pier', lat: 51.946, lon: 4.115, col: '#ff2d55', hot: true },
+            { id: 'r-bot', kind: 'DEPOT', label: 'Botlek Cold-Store', sub: '4.0°C Biologics Vault', lat: 51.889, lon: 4.285, col: '#00f5ff' },
+            { id: 'r-per', kind: 'CUSTOMS', label: 'Pernis Customs Gate', sub: 'NL-RTM Inspection Desk', lat: 51.894, lon: 4.382, col: '#f59e0b' },
+            { id: 'r-rail', kind: 'RAIL', label: 'Waalhaven Rail Exit', sub: 'Betuweroute Freight Link', lat: 51.892, lon: 4.442, col: '#38bdf8' }
+          ],
+          routes: [
+            {
+              id: 'rt-water',
+              name: 'Nieuwe Waterweg Channel',
+              col: '#00f5ff',
+              congested: false,
+              pts: [[51.985, 3.98], [51.962, 4.018], [51.955, 4.09], [51.936, 4.185], [51.912, 4.31], [51.899, 4.42]]
+            },
+            {
+              id: 'rt-a15',
+              name: 'A15 / N15 Container Freight Corridor',
+              col: '#ff2d55',
+              congested: true,
+              pts: [[51.962, 4.018], [51.946, 4.115], [51.912, 4.21], [51.889, 4.285], [51.894, 4.382], [51.892, 4.442]]
+            }
+          ],
+          units: [
+            { id: 'MV-NORTH-04', kind: 'FEEDER SHIP', label: 'MV-NORTH-04', routeIdx: 0, phase: 0.22, speed: 0.036, cargo: '420 TEU · Berth-B2 Inbound', status: 'ON COURSE', col: '#00f5ff' },
+            { id: 'BARGE-RTM-12', kind: 'INLAND BARGE', label: 'BARGE-RTM-12', routeIdx: 0, phase: 0.68, speed: 0.032, cargo: 'Rhine Corridor Shuttle', status: 'NOMINAL', col: '#34d399' },
+            { id: 'TRK-G4-08', kind: 'REEFER CONVOY', label: 'TRK-G4-08', routeIdx: 1, phase: 0.35, speed: 0.044, cargo: '14x Pharma Reefers (+4.0°C)', status: 'HOLD RISK', col: '#ff2d55', hot: true },
+            { id: 'TRK-A15-21', kind: 'FREIGHT TRUCK', label: 'TRK-A15-21', routeIdx: 1, phase: 0.72, speed: 0.052, cargo: 'A15 Waalhaven Rail Shuttle', status: 'MOVING', col: '#f59e0b' }
+          ],
           rbac: {
             executive: '<strong>[CFO / EXEC CLEARANCE]</strong> Expediting 14 pharma reefers before Day-3 tariff tier saves <strong>EUR 16,940/day</strong> in Rotterdam demurrage and avoids Tier-1 customer SLA rebate ($45,000).',
-            ops: '<strong>[TERMINAL OPS]</strong> Assign priority Crane-B2 + customs pre-clearance slot for 14 reefer containers (Set-point 4.0°C). Margin & commercial rebate tables masked under OPS RBAC.',
+            ops: '<strong>[TERMINAL OPS]</strong> Assign priority Crane-B2 + customs pre-clearance slot for <code>TRK-G4-08</code> (Set-point 4.0°C). Margin &amp; commercial rebate tables masked under OPS RBAC.',
             auditor: '<strong>[CUSTOMS / GDP AUDITOR]</strong> Good Distribution Practice (GDP) cold-chain logs unbroken at 3.8–4.2°C across all 14 units · EU Customs Entry Ref <code>NL-RTM-88291</code>.'
           }
         },
         texas: {
           id: 'texas',
           tab: '🇺🇸 Texas ERCOT · Regional Power Grid',
-          kicker: 'STATE-SCALE TRANSMISSION & LMP PRICE ENGINE',
-          title: 'Texas ERCOT High-Voltage Grid & Load Nodes',
+          kicker: 'STATE-SCALE 345KV TRANSMISSION & LMP ENGINE',
+          title: 'Texas ERCOT High-Voltage Grid & BESS Fleet',
+          centerLat: 31.15,
+          centerLon: -97.65,
+          defaultZoom: 6,
+          minZoom: 5,
+          maxZoom: 8,
           metricTitle: 'Nodal LMP $/MWh & Reserve Headroom',
           bars: [
             { label: 'Houston Ship Channel Hub', val: '$148 / MWh', pct: 86, col: '#f59e0b' },
@@ -1071,34 +1152,194 @@ const SOV_DEMO_LOOM_URL = '';
           ],
           stressLabel: 'Statewide Peak Demand',
           stressUnit: ' GW',
-          stressMin: 62, stressMax: 88, stressDefault: 79,
-          svg: (stress, mitigated) => `
-            <svg viewBox="0 0 520 230" style="width:100%;height:auto;display:block;border-radius:10px;background:#040a18;border:1px solid rgba(245,158,11,0.25);">
-              <polygon points="150,25 290,32 385,78 405,152 325,210 215,172 95,120 115,65" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.38)" stroke-width="1.5"/>
-              <line x1="150" y1="115" x2="270" y2="75" stroke="#34d399" stroke-width="2.2"/>
-              <line x1="270" y1="75" x2="275" y2="128" stroke="#38bdf8" stroke-width="2"/>
-              <line x1="275" y1="128" x2="368" y2="146" stroke="${mitigated ? '#34d399' : (stress >= 82 ? '#ff2d55' : '#f59e0b')}" stroke-width="2.6"/>
-              <circle cx="150" cy="115" r="8" fill="#34d399" stroke="#fff" stroke-width="1.4"/>
-              <text x="150" y="138" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="800">PERMIAN +WIND</text>
-              <circle cx="270" cy="75" r="9" fill="#38bdf8" stroke="#fff" stroke-width="1.4"/>
-              <text x="270" y="57" text-anchor="middle" fill="#bae6fd" font-size="9" font-weight="800">DFW METRO</text>
-              <circle cx="275" cy="128" r="8" fill="#00f5ff" stroke="#fff" stroke-width="1.4"/>
-              <text x="225" y="134" text-anchor="end" fill="#00f5ff" font-size="9" font-weight="800">AUSTIN ISO</text>
-              <circle cx="368" cy="146" r="11" fill="${mitigated ? '#34d399' : (stress >= 82 ? '#ff2d55' : '#f59e0b')}" stroke="#fff" stroke-width="1.6"/>
-              <text x="368" y="174" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="800">HOUSTON (${stress} GW)</text>
-            </svg>`,
+          stressMin: 62,
+          stressMax: 88,
+          stressDefault: 79,
+          radarZones: [
+            { lat: 29.55, lon: -95.25, rKm: 95, label: 'Gulf Thermal Heat Dome', col: 'rgba(249,115,22,0.25)' }
+          ],
+          geofences: [
+            { lat: 29.73, lon: -95.18, rKm: 68, label: 'Houston Ship Channel Load Zone', alert: true },
+            { lat: 32.78, lon: -96.80, rKm: 55, label: 'DFW Compute Corridor', alert: false }
+          ],
+          facilities: [
+            { id: 't-perm', kind: 'WIND / SOLAR', label: 'Permian West Hub', sub: 'Surplus 34 $/MWh Wind', lat: 31.85, lon: -102.37, col: '#34d399' },
+            { id: 't-dfw', kind: 'METRO HUB', label: 'DFW Metro Load', sub: '92 $/MWh · Compute AI', lat: 32.78, lon: -96.80, col: '#38bdf8' },
+            { id: 't-aus', kind: 'ISO', label: 'Austin ERCOT Desk', sub: 'Frequency 59.98 Hz', lat: 30.27, lon: -97.74, col: '#00f5ff' },
+            { id: 't-hou', kind: 'BESS / ZONE', label: 'Houston Ship Channel', sub: '148 $/MWh · BESS Ready', lat: 29.73, lon: -95.18, col: '#ff2d55', hot: true }
+          ],
+          routes: [
+            {
+              id: 'rt-west-east',
+              name: '345kV West-to-DFW Corridor',
+              col: '#34d399',
+              congested: false,
+              pts: [[31.85, -102.37], [32.45, -99.73], [32.78, -96.80]]
+            },
+            {
+              id: 'rt-central',
+              name: '345kV DFW → Austin → Houston Trunk',
+              col: '#f59e0b',
+              congested: true,
+              pts: [[32.78, -96.80], [31.55, -97.14], [30.27, -97.74], [29.73, -95.18]]
+            }
+          ],
+          units: [
+            { id: 'HV-WEST-01', kind: '345KV FLOW', label: '345KV-WEST-1', routeIdx: 0, phase: 0.18, speed: 0.055, cargo: '1,420 MW Clean Wind Dispatch', status: 'FLOWING', col: '#34d399' },
+            { id: 'HV-TRUNK-04', kind: '345KV TRUNK', label: '345KV-TRK-4', routeIdx: 1, phase: 0.45, speed: 0.048, cargo: '91.4% Thermal Transfer Ceiling', status: 'CONGESTED', col: '#ff2d55', hot: true },
+            { id: 'BESS-HOU-09', kind: 'BESS DISPATCH', label: 'BESS-HOU-09', routeIdx: 1, phase: 0.85, speed: 0.025, cargo: '350 MW Battery Discharge Ready', status: 'STANDBY', col: '#f59e0b' }
+          ],
           rbac: {
             executive: '<strong>[ENERGY TRADING CFO]</strong> Dispatching 350 MW BESS battery discharge + demand-response bid captures <strong>$410,000/4h</strong> peak LMP spread across Houston Zone.',
-            ops: '<strong>[GRID DISPATCHER]</strong> Trigger BESS Cluster-H4 + curtail 2 flexible industrial loads per <strong>ERCOT EEA-1</strong> threshold above 81 GW. Trading P&L curves masked under OPS RBAC.',
+            ops: '<strong>[GRID DISPATCHER]</strong> Trigger BESS Cluster-H4 + curtail 2 flexible industrial loads per <strong>ERCOT EEA-1</strong> threshold above 81 GW. Trading P&amp;L curves masked under OPS RBAC.',
             auditor: '<strong>[NERC / FERC AUDITOR]</strong> 345kV West-to-East thermal transfer limit stayed at 91.4% NERC ceiling; telemetry hash verified.'
           }
         }
       };
 
-      const lState = { site: 'london', role: 'executive', stress: LOCAL_SITES.london.stressDefault, mitigated: false };
+      const lState = {
+        site: 'london',
+        role: 'executive',
+        stress: LOCAL_SITES.london.stressDefault,
+        mitigated: false,
+        selectedUnitId: null,
+        layers: {
+          units: true,
+          routes: true,
+          traffic: true,
+          weather: true,
+          facilities: true,
+          geofences: true
+        }
+      };
+
+      // Shared ESRI Dark Gray Canvas (Base + Reference Labels/Roads) Slippy Map Tile Cache (zero API key watermarks!)
+      const TILE_CACHE = new Map();
+      function getEsriTilePair(z, x, y) {
+        const maxTile = 1 << z;
+        if (y < 0 || y >= maxTile) return null;
+        const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+        const key = `${z}/${wrappedX}/${y}`;
+        const hit = TILE_CACHE.get(key);
+        if (hit) return hit;
+
+        const baseImg = new Image();
+        const refImg = new Image();
+        baseImg.crossOrigin = 'anonymous';
+        refImg.crossOrigin = 'anonymous';
+        const entry = { baseImg, refImg, baseReady: false, refReady: false };
+        TILE_CACHE.set(key, entry);
+
+        baseImg.onload = () => { entry.baseReady = true; };
+        baseImg.onerror = () => { entry.baseReady = false; };
+        refImg.onload = () => { entry.refReady = true; };
+        refImg.onerror = () => { entry.refReady = false; };
+
+        // Note: ArcGIS REST uses /{z}/{y}/{x} order
+        baseImg.src = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${wrappedX}`;
+        refImg.src = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${y}/${wrappedX}`;
+        return entry;
+      }
+
+      function llToWorldPx(lat, lon, z) {
+        const worldSize = 256 * Math.pow(2, z);
+        const x = ((lon + 180) / 360) * worldSize;
+        const sinLat = Math.max(-0.9999, Math.min(0.9999, Math.sin((lat * Math.PI) / 180)));
+        const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * worldSize;
+        return [x, y];
+      }
+
+      function worldPxToLL(wx, wy, z) {
+        const worldSize = 256 * Math.pow(2, z);
+        const lon = (wx / worldSize) * 360 - 180;
+        const n = Math.PI - (2 * Math.PI * wy) / worldSize;
+        const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+        return [lat, lon];
+      }
+
+      function interpolateRoute(pts, frac) {
+        const cleanF = ((frac % 1) + 1) % 1;
+        // Back-and-forth ping-pong patrol along road/shipping corridor
+        const t = cleanF <= 0.5 ? cleanF * 2 : (1 - cleanF) * 2;
+        const n = pts.length - 1;
+        const scaled = t * n;
+        const i = Math.min(n - 1, Math.floor(scaled));
+        const sub = scaled - i;
+        const lat = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * sub;
+        const lon = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * sub;
+        return [lat, lon];
+      }
+
+      let mapRafId = null;
+      let cam = {
+        lat: LOCAL_SITES.london.centerLat,
+        lon: LOCAL_SITES.london.centerLon,
+        zoom: LOCAL_SITES.london.defaultZoom
+      };
+
+      function getStressDerivedMetrics() {
+        const s = LOCAL_SITES[lState.site];
+        if (lState.site === 'london') {
+          const baseLoad = lState.mitigated ? Math.max(66, lState.stress - 22) : lState.stress;
+          const sla = lState.mitigated ? '99.2%' : baseLoad >= 92 ? '93.8%' : '96.9%';
+          const alerts = lState.mitigated ? '0 Open' : baseLoad >= 90 ? '3 Open' : '1 Open';
+          const value = lState.mitigated ? '£142k Saved' : '£142k At Risk';
+          return {
+            kpis: [
+              { lbl: 'ACTIVE FLEET / GRID', val: `${s.units.length} Live Units`, col: '#00f5ff' },
+              { lbl: 'FLEET ON-TIME SLA', val: sla, col: lState.mitigated ? '#34d399' : (baseLoad >= 92 ? '#ff2d55' : '#f59e0b') },
+              { lbl: 'CORRIDOR ALERTS', val: alerts, col: lState.mitigated ? '#34d399' : '#ff2d55' },
+              { lbl: 'SLA EXPOSURE', val: value, col: lState.mitigated ? '#34d399' : '#f59e0b' }
+            ]
+          };
+        }
+        if (lState.site === 'rotterdam') {
+          const hold = lState.mitigated ? 12 : lState.stress;
+          const alerts = lState.mitigated ? '0 Open' : hold >= 48 ? '2 Reefers Hold' : '1 Queue';
+          return {
+            kpis: [
+              { lbl: 'ACTIVE VESSELS & TRUCKS', val: `${s.units.length} Moving`, col: '#00f5ff' },
+              { lbl: 'GATE-4 HOLD CLOCK', val: lState.mitigated ? 'Cleared' : `${hold}h Hold`, col: lState.mitigated ? '#34d399' : '#ff2d55' },
+              { lbl: 'QUEUE ALERTS', val: alerts, col: lState.mitigated ? '#34d399' : '#f59e0b' },
+              { lbl: 'DEMURRAGE EXPOSURE', val: lState.mitigated ? 'EUR 16.9k Saved' : 'EUR 16.9k/day', col: lState.mitigated ? '#34d399' : '#f59e0b' }
+            ]
+          };
+        }
+        const gw = lState.mitigated ? Math.max(68, lState.stress - 7) : lState.stress;
+        return {
+          kpis: [
+            { lbl: 'MONITORED HUBS', val: `${s.units.length} Feeders`, col: '#00f5ff' },
+            { lbl: 'SYSTEM DEMAND', val: `${gw} GW`, col: lState.mitigated ? '#34d399' : (gw >= 81 ? '#ff2d55' : '#f59e0b') },
+            { lbl: 'EEA THRESHOLD', val: lState.mitigated ? 'Nominal 59.99 Hz' : (gw >= 81 ? 'EEA-1 Alert' : 'Watch'), col: lState.mitigated ? '#34d399' : '#f59e0b' },
+            { lbl: 'BESS HEADROOM', val: lState.mitigated ? '350 MW Armed' : '$410k Spread', col: '#34d399' }
+          ]
+        };
+      }
+
+      function syncStressAndDossierDom() {
+        const { kpis } = getStressDerivedMetrics();
+        const kpiWrap = document.getElementById('lcmd-kpi-row');
+        if (kpiWrap) {
+          kpiWrap.innerHTML = kpis.map((k) => `
+            <div style="padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);">
+              <div style="font-size:8px;font-weight:800;letter-spacing:0.08em;color:#64748b;">${k.lbl}</div>
+              <div style="font-size:12.5px;font-weight:800;color:${k.col};margin-top:2px;">${k.val}</div>
+            </div>
+          `).join('');
+        }
+        const stValEl = document.getElementById('lcmd-stress-val');
+        const stSite = LOCAL_SITES[lState.site];
+        if (stValEl && stSite) stValEl.textContent = `${lState.stress}${stSite.stressUnit}`;
+      }
 
       function renderLocalCommand() {
+        if (mapRafId) {
+          cancelAnimationFrame(mapRafId);
+          mapRafId = null;
+        }
         const s = LOCAL_SITES[lState.site];
+        const { kpis } = getStressDerivedMetrics();
+
         localRoot.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1123,58 +1364,456 @@ const SOV_DEMO_LOOM_URL = '';
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:start;" class="loc-cmd-grid">
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
+          <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:14px;align-items:stretch;" class="loc-cmd-grid">
+            <!-- LEFT: REAL-TILE LIVE REGIONAL / CITY OPERATIONS MAP -->
+            <div style="display:flex;flex-direction:column;gap:9px;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                 <div>
                   <div style="font-size:9px;font-weight:800;letter-spacing:0.12em;color:#34d399;">${s.kicker}</div>
                   <div style="font-size:16px;font-weight:800;color:#fff;margin-top:2px;">${s.title}</div>
                 </div>
-                <button type="button" id="lcmd-mitigate" style="padding:6px 11px;border-radius:8px;border:1px solid ${lState.mitigated ? '#34d399' : '#00f5ff'};background:${lState.mitigated ? 'rgba(16,185,129,0.18)' : 'rgba(0,245,255,0.14)'};color:${lState.mitigated ? '#6ee7b7' : '#00f5ff'};font-family:inherit;font-size:9.5px;font-weight:800;cursor:pointer;">
-                  ${lState.mitigated ? '✓ Action Executed (Reset)' : '⚡ Execute Automated Mitigation'}
+                <button type="button" id="lcmd-mitigate" style="padding:6px 12px;border-radius:8px;border:1px solid ${lState.mitigated ? '#34d399' : '#00f5ff'};background:${lState.mitigated ? 'rgba(16,185,129,0.18)' : 'rgba(0,245,255,0.14)'};color:${lState.mitigated ? '#6ee7b7' : '#00f5ff'};font-family:inherit;font-size:9.5px;font-weight:800;cursor:pointer;">
+                  ${lState.mitigated ? '✓ Action Dispatched (Reset)' : '⚡ Execute Automated Mitigation'}
                 </button>
               </div>
-              ${s.svg(lState.stress, lState.mitigated)}
+
+              <div style="position:relative;flex:1;min-height:495px;border-radius:12px;border:1px solid rgba(56,189,248,0.28);background:#050b16;overflow:hidden;">
+                <canvas id="lcmd-map-canvas" style="width:100%;height:100%;display:block;cursor:grab;touch-action:none;" aria-label="${s.title} live operational map"></canvas>
+
+                <!-- Top-Left Live Coordinate HUD -->
+                <div style="position:absolute;top:10px;left:10px;z-index:8;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;background:rgba(6,11,22,0.88);border:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(10px);font-size:9px;font-weight:700;color:#cbd5e1;pointer-events:none;">
+                  <span style="width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;"></span>
+                  <span>LIVE MAP</span>
+                  <span style="color:#64748b;">·</span>
+                  <span id="lcmd-coord-hud" style="color:#00f5ff;">${cam.lat.toFixed(3)}°, ${cam.lon.toFixed(3)}° · Z${cam.zoom}</span>
+                </div>
+
+                <!-- Top-Right Zoom Controls -->
+                <div style="position:absolute;top:10px;right:10px;z-index:8;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:8px;background:rgba(6,11,22,0.88);border:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(10px);">
+                  <button type="button" id="lcmd-zin" style="width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#fff;font-weight:800;cursor:pointer;">+</button>
+                  <button type="button" id="lcmd-zout" style="width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#fff;font-weight:800;cursor:pointer;">−</button>
+                  <button type="button" id="lcmd-zrst" style="padding:0 7px;height:22px;border-radius:5px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.1);color:#00f5ff;font-size:8.5px;font-weight:800;font-family:inherit;cursor:pointer;">RESET</button>
+                </div>
+
+                <!-- Hover Tooltip -->
+                <div id="lcmd-map-tip" style="position:absolute;display:none;pointer-events:none;z-index:16;max-width:230px;padding:7px 9px;border-radius:8px;background:rgba(6,11,22,0.95);border:1px solid #00f5ff;box-shadow:0 10px 26px rgba(0,0,0,0.55);font-size:9.5px;line-height:1.4;color:#e2e8f0;"></div>
+
+                <!-- Bottom Layer Toggles Dock -->
+                <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:4px;padding:4px 7px;border-radius:999px;background:rgba(6,11,22,0.90);border:1px solid rgba(56,189,248,0.28);backdrop-filter:blur(12px);max-width:calc(100% - 16px);overflow-x:auto;">
+                  ${[
+                    { k: 'units', lbl: '🚚 Fleet' },
+                    { k: 'routes', lbl: '⟿ Corridors' },
+                    { k: 'weather', lbl: '🌧️ Radar' },
+                    { k: 'facilities', lbl: '◆ Hubs' },
+                    { k: 'geofences', lbl: '◎ Geofences' }
+                  ].map((ly) => `
+                    <button type="button" data-llayer="${ly.k}" style="padding:4px 8px;border-radius:999px;border:1px solid ${lState.layers[ly.k] ? 'rgba(0,245,255,0.48)' : 'transparent'};background:${lState.layers[ly.k] ? 'rgba(0,245,255,0.14)' : 'transparent'};color:${lState.layers[ly.k] ? '#f8fafc' : '#64748b'};font-family:inherit;font-size:8.6px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                      ${ly.lbl}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:11px;">
-              <div style="padding:12px;border-radius:11px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);">
-                <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">
-                  <span>${s.stressLabel}</span>
-                  <span style="color:#00f5ff;">${lState.stress}${s.stressUnit}</span>
-                </div>
-                <input type="range" id="lcmd-stress" min="${s.stressMin}" max="${s.stressMax}" value="${lState.stress}" style="width:100%;accent-color:#00f5ff;cursor:pointer;"/>
-              </div>
-
-              <div style="padding:12px;border-radius:11px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);display:flex;flex-direction:column;gap:8px;">
-                <div style="font-size:9.5px;font-weight:800;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;">${s.metricTitle}</div>
-                ${s.bars.map((b) => `
-                  <div>
-                    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#e2e8f0;margin-bottom:3px;"><span>${b.label}</span><strong style="color:${b.col};">${b.val}</strong></div>
-                    <div style="height:5px;border-radius:999px;background:rgba(148,163,184,0.16);overflow:hidden;"><div style="width:${b.pct}%;height:100%;background:${b.col};border-radius:999px;"></div></div>
+            <!-- RIGHT: TELEMETRY, LIVE FLEET SELECTOR & RBAC RAG -->
+            <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
+              <div id="lcmd-kpi-row" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                ${kpis.map((k) => `
+                  <div style="padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);">
+                    <div style="font-size:8px;font-weight:800;letter-spacing:0.08em;color:#64748b;">${k.lbl}</div>
+                    <div style="font-size:12.5px;font-weight:800;color:${k.col};margin-top:2px;">${k.val}</div>
                   </div>
                 `).join('')}
               </div>
 
-              <div style="padding:12px;border-radius:11px;border:1px solid rgba(0,245,255,0.28);background:rgba(0,245,255,0.06);font-size:11px;line-height:1.58;color:#e2e8f0;">
-                <div style="font-size:8.5px;font-weight:800;letter-spacing:0.12em;color:#00f5ff;margin-bottom:5px;text-transform:uppercase;">✓ Permission-Aware RAG Output (${lState.role.toUpperCase()})</div>
+              <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);">
+                <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#e2e8f0;margin-bottom:5px;">
+                  <span>${s.stressLabel}</span>
+                  <span id="lcmd-stress-val" style="color:#00f5ff;">${lState.stress}${s.stressUnit}</span>
+                </div>
+                <input type="range" id="lcmd-stress" min="${s.stressMin}" max="${s.stressMax}" value="${lState.stress}" style="width:100%;accent-color:#00f5ff;cursor:pointer;"/>
+              </div>
+
+              <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:9px;font-weight:800;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;">Live Tracked Units (Click to Focus)</span>
+                  <span style="font-size:8.5px;color:#34d399;font-weight:800;">● REAL-TIME</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;max-height:132px;overflow-y:auto;">
+                  ${s.units.map((u) => {
+                    const sel = lState.selectedUnitId === u.id;
+                    const uCol = lState.mitigated ? '#34d399' : u.col;
+                    return `
+                      <button type="button" data-lunit="${u.id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;border:1px solid ${sel ? '#00f5ff' : 'rgba(255,255,255,0.07)'};background:${sel ? 'rgba(0,245,255,0.12)' : 'rgba(255,255,255,0.02)'};color:#e2e8f0;font-family:inherit;font-size:9.8px;cursor:pointer;text-align:left;">
+                        <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+                          <span style="width:7px;height:7px;border-radius:50%;background:${uCol};flex-shrink:0;"></span>
+                          <strong style="color:#fff;">${u.id}</strong>
+                          <span style="color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.cargo}</span>
+                        </span>
+                        <span style="font-size:8.5px;font-weight:800;color:${uCol};flex-shrink:0;">${lState.mitigated ? 'OPTIMAL' : u.status}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);display:flex;flex-direction:column;gap:7px;">
+                <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;">${s.metricTitle}</div>
+                ${s.bars.map((b) => `
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:10px;color:#e2e8f0;margin-bottom:2px;"><span>${b.label}</span><strong style="color:${b.col};">${b.val}</strong></div>
+                    <div style="height:4.5px;border-radius:999px;background:rgba(148,163,184,0.16);overflow:hidden;"><div style="width:${b.pct}%;height:100%;background:${b.col};border-radius:999px;"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="padding:11px 12px;border-radius:10px;border:1px solid rgba(0,245,255,0.28);background:rgba(0,245,255,0.06);font-size:10.5px;line-height:1.55;color:#e2e8f0;">
+                <div style="font-size:8.5px;font-weight:800;letter-spacing:0.12em;color:#00f5ff;margin-bottom:4px;text-transform:uppercase;">✓ Permission-Aware RAG Output (${lState.role.toUpperCase()})</div>
                 ${s.rbac[lState.role]}
               </div>
             </div>
           </div>
-          <style>@media (max-width:860px){ .loc-cmd-grid{ grid-template-columns:1fr !important; } }</style>
+          <style>@media (max-width:940px){ .loc-cmd-grid{ grid-template-columns:1fr !important; } }</style>
         `;
+
+        // Mount interactive animated tile + fleet map canvas
+        const mapCanvas = document.getElementById('lcmd-map-canvas');
+        const mapTip = document.getElementById('lcmd-map-tip');
+        const coordHud = document.getElementById('lcmd-coord-hud');
+
+        if (mapCanvas) {
+          const ctx = mapCanvas.getContext('2d');
+          let mw = 640, mh = 435, dpr = 1;
+          let hitTargets = [];
+          let dragging = false, moved = false, lastX = 0, lastY = 0;
+
+          const resizeMap = () => {
+            const rect = mapCanvas.parentElement.getBoundingClientRect();
+            mw = Math.max(280, Math.round(rect.width));
+            mh = Math.max(280, Math.round(rect.height));
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            mapCanvas.width = mw * dpr;
+            mapCanvas.height = mh * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          resizeMap();
+
+          const projectPx = (lat, lon) => {
+            const [cxW, cyW] = llToWorldPx(cam.lat, cam.lon, cam.zoom);
+            const [pxW, pyW] = llToWorldPx(lat, lon, cam.zoom);
+            return [mw * 0.5 + (pxW - cxW), mh * 0.5 + (pyW - cyW)];
+          };
+
+          const updateHud = () => {
+            if (coordHud) coordHud.textContent = `${cam.lat.toFixed(3)}°, ${cam.lon.toFixed(3)}° · Z${cam.zoom}`;
+          };
+
+          mapCanvas.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            moved = false;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            mapCanvas.style.cursor = 'grabbing';
+            try { mapCanvas.setPointerCapture(e.pointerId); } catch {}
+          });
+
+          mapCanvas.addEventListener('pointermove', (e) => {
+            const rect = mapCanvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            if (dragging) {
+              const dx = e.clientX - lastX;
+              const dy = e.clientY - lastY;
+              if (Math.hypot(dx, dy) > 2) moved = true;
+              lastX = e.clientX;
+              lastY = e.clientY;
+              const [cxW, cyW] = llToWorldPx(cam.lat, cam.lon, cam.zoom);
+              const [nLat, nLon] = worldPxToLL(cxW - dx, cyW - dy, cam.zoom);
+              cam.lat = Math.max(-75, Math.min(75, nLat));
+              cam.lon = ((nLon + 540) % 360) - 180;
+              updateHud();
+              if (mapTip) mapTip.style.display = 'none';
+              return;
+            }
+            let best = null, bestD = Infinity;
+            for (let i = 0; i < hitTargets.length; i++) {
+              const h = hitTargets[i];
+              const d = Math.hypot(mx - h.x, my - h.y);
+              if (d <= h.r && d < bestD) { best = h; bestD = d; }
+            }
+            if (best && mapTip) {
+              mapCanvas.style.cursor = 'pointer';
+              mapTip.innerHTML = `<div style="font-weight:800;color:#fff;margin-bottom:2px;">${best.title}</div><div style="color:#94a3b8;">${best.sub}</div>`;
+              mapTip.style.left = `${Math.min(mw - 235, Math.max(8, mx + 12))}px`;
+              mapTip.style.top = `${Math.min(mh - 65, Math.max(8, my - 12))}px`;
+              mapTip.style.display = 'block';
+            } else if (mapTip) {
+              mapCanvas.style.cursor = 'grab';
+              mapTip.style.display = 'none';
+            }
+          });
+
+          const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            mapCanvas.style.cursor = 'grab';
+            try { mapCanvas.releasePointerCapture(e.pointerId); } catch {}
+            if (!moved) {
+              const rect = mapCanvas.getBoundingClientRect();
+              const mx = e.clientX - rect.left;
+              const my = e.clientY - rect.top;
+              for (let i = 0; i < hitTargets.length; i++) {
+                const h = hitTargets[i];
+                if (Math.hypot(mx - h.x, my - h.y) <= h.r + 4 && h.unitId) {
+                  lState.selectedUnitId = h.unitId;
+                  renderLocalCommand();
+                  return;
+                }
+              }
+            }
+          };
+          mapCanvas.addEventListener('pointerup', endDrag);
+          mapCanvas.addEventListener('pointercancel', endDrag);
+          mapCanvas.addEventListener('pointerleave', () => { dragging = false; if (mapTip) mapTip.style.display = 'none'; });
+
+          const tStart = performance.now();
+          const drawMapFrame = (now) => {
+            mapRafId = requestAnimationFrame(drawMapFrame);
+            if (document.hidden) return;
+            const elapsed = (now - tStart) * 0.001;
+            const z = Math.round(cam.zoom);
+            const [cxW, cyW] = llToWorldPx(cam.lat, cam.lon, z);
+            const leftW = cxW - mw * 0.5;
+            const topW = cyW - mh * 0.5;
+
+            ctx.fillStyle = '#070d19';
+            ctx.fillRect(0, 0, mw, mh);
+
+            // 1. Real ESRI Dark Gray Canvas street, borough & river slippy map tiles (zero watermarks)
+            const xTileStart = Math.floor(leftW / 256);
+            const xTileEnd = Math.floor((leftW + mw) / 256);
+            const yTileStart = Math.floor(topW / 256);
+            const yTileEnd = Math.floor((topW + mh) / 256);
+            let anyTile = false;
+            for (let ty = yTileStart; ty <= yTileEnd; ty++) {
+              for (let tx = xTileStart; tx <= xTileEnd; tx++) {
+                const pair = getEsriTilePair(z, tx, ty);
+                const dx = tx * 256 - leftW;
+                const dy = ty * 256 - topW;
+                if (pair && pair.baseReady && pair.baseImg.naturalWidth > 0) {
+                  ctx.drawImage(pair.baseImg, dx, dy, 256, 256);
+                  if (pair.refReady && pair.refImg.naturalWidth > 0) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.85;
+                    ctx.drawImage(pair.refImg, dx, dy, 256, 256);
+                    ctx.restore();
+                  }
+                  anyTile = true;
+                } else {
+                  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+                  ctx.lineWidth = 1;
+                  ctx.strokeRect(dx, dy, 256, 256);
+                }
+              }
+            }
+            if (anyTile) {
+              // Subtle dark cyber navy wash to integrate ESRI Dark Gray seamlessly
+              ctx.fillStyle = 'rgba(4, 12, 26, 0.24)';
+              ctx.fillRect(0, 0, mw, mh);
+            }
+
+            hitTargets = [];
+            const pixelsPerKm = (256 * Math.pow(2, z)) / (40075 * Math.cos((cam.lat * Math.PI) / 180));
+
+            // 2. Precipitation Weather Radar Cells
+            if (lState.layers.weather && s.radarZones) {
+              s.radarZones.forEach((rz, idx) => {
+                const dLat = Math.sin(elapsed * 0.14 + idx) * 0.008;
+                const dLon = Math.cos(elapsed * 0.11 + idx) * 0.014;
+                const [rx, ry] = projectPx(rz.lat + dLat, rz.lon + dLon);
+                const radPx = Math.max(24, rz.rKm * pixelsPerKm);
+                const grad = ctx.createRadialGradient(rx, ry, 2, rx, ry, radPx);
+                grad.addColorStop(0, rz.col);
+                grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+                grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath(); ctx.arc(rx, ry, radPx, 0, Math.PI * 2); ctx.fill();
+              });
+            }
+
+            // 3. Geofence Perimeters
+            if (lState.layers.geofences && s.geofences) {
+              s.geofences.forEach((gf) => {
+                const [gx, gy] = projectPx(gf.lat, gf.lon);
+                const gr = Math.max(22, gf.rKm * pixelsPerKm);
+                const isHot = gf.alert && !lState.mitigated;
+                ctx.fillStyle = isHot ? 'rgba(255, 45, 85, 0.13)' : 'rgba(16, 185, 129, 0.10)';
+                ctx.strokeStyle = isHot ? 'rgba(255, 45, 85, 0.78)' : 'rgba(52, 211, 153, 0.72)';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.setLineDash([]);
+              });
+            }
+
+            // 4. Road / Channel / Transmission Corridors (reactive to stress slider & mitigation!)
+            if (lState.layers.routes && s.routes) {
+              const highStress = lState.stress >= (lState.site === 'london' ? 88 : lState.site === 'rotterdam' ? 48 : 80);
+              s.routes.forEach((rt) => {
+                const isHot = rt.congested && highStress && !lState.mitigated;
+                const col = lState.mitigated ? '#10b981' : (isHot ? '#ff2d55' : rt.col);
+                ctx.save();
+                ctx.strokeStyle = col;
+                ctx.globalAlpha = 0.25;
+                ctx.lineWidth = 7;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                rt.pts.forEach((pt, idx) => {
+                  const [px, py] = projectPx(pt[0], pt[1]);
+                  if (idx === 0) ctx.moveTo(px, py);
+                  else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                ctx.globalAlpha = 0.88;
+                ctx.lineWidth = 2.4;
+                ctx.setLineDash(isHot ? [7, 4] : []);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+              });
+            }
+
+            // 5. Depots, Substations, Terminals & Barriers
+            if (lState.layers.facilities && s.facilities) {
+              s.facilities.forEach((fac) => {
+                const [fx, fy] = projectPx(fac.lat, fac.lon);
+                const col = fac.hot && lState.mitigated ? '#10b981' : fac.col;
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.moveTo(fx, fy - 6); ctx.lineTo(fx + 6, fy); ctx.lineTo(fx, fy + 6); ctx.lineTo(fx - 6, fy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                ctx.font = '800 8.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = 'rgba(2,6,23,0.92)';
+                const lblY = fac.labelPos === 'bottom' ? fy + 16 : fy - 11;
+                ctx.strokeText(fac.label, fx, lblY);
+                ctx.fillStyle = col;
+                ctx.fillText(fac.label, fx, lblY);
+
+                hitTargets.push({ x: fx, y: fy, r: 14, title: `◆ ${fac.label} (${fac.kind})`, sub: fac.sub });
+              });
+            }
+
+            // 6. Live Animated Moving Vehicles / Vessels / Dispatch Units
+            if (lState.layers.units && s.units) {
+              const speedFactor = lState.mitigated ? 1.15 : (lState.stress >= 90 ? 0.65 : 1.0);
+              s.units.forEach((u) => {
+                const rt = s.routes[u.routeIdx] || s.routes[0];
+                const [uLat, uLon] = interpolateRoute(rt.pts, u.phase + elapsed * u.speed * speedFactor);
+                const [ux, uy] = projectPx(uLat, uLon);
+                const isSel = lState.selectedUnitId === u.id;
+                const uCol = u.hot && lState.mitigated ? '#34d399' : u.col;
+
+                if (isSel) {
+                  ctx.beginPath();
+                  ctx.arc(ux, uy, 14, 0, Math.PI * 2);
+                  ctx.strokeStyle = '#00f5ff';
+                  ctx.lineWidth = 1.8;
+                  ctx.stroke();
+                }
+
+                ctx.beginPath();
+                ctx.arc(ux, uy, 9, 0, Math.PI * 2);
+                ctx.fillStyle = `${uCol}33`;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(ux, uy, 5, 0, Math.PI * 2);
+                ctx.fillStyle = uCol;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Clean callsign tag
+                ctx.font = '800 8px "JetBrains Mono", monospace';
+                const tagW = Math.ceil(ctx.measureText(u.label).width) + 10;
+                ctx.fillStyle = 'rgba(6,11,22,0.88)';
+                ctx.strokeStyle = uCol;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(ux + 9, uy - 9, tagW, 16, 4);
+                else ctx.rect(ux + 9, uy - 9, tagW, 16);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'left';
+                ctx.fillText(u.label, ux + 14, uy + 2);
+
+                hitTargets.push({
+                  x: ux,
+                  y: uy,
+                  r: 15,
+                  unitId: u.id,
+                  title: `🚚 ${u.id} (${u.kind})`,
+                  sub: `${u.cargo} · ${lState.mitigated ? 'OPTIMAL ROUTE' : u.status}`
+                });
+              });
+            }
+          };
+
+          mapRafId = requestAnimationFrame(drawMapFrame);
+
+          document.getElementById('lcmd-zin')?.addEventListener('click', () => {
+            cam.zoom = Math.min(s.maxZoom, cam.zoom + 1);
+            updateHud();
+          });
+          document.getElementById('lcmd-zout')?.addEventListener('click', () => {
+            cam.zoom = Math.max(s.minZoom, cam.zoom - 1);
+            updateHud();
+          });
+          document.getElementById('lcmd-zrst')?.addEventListener('click', () => {
+            cam = { lat: s.centerLat, lon: s.centerLon, zoom: s.defaultZoom };
+            lState.selectedUnitId = null;
+            updateHud();
+          });
+        }
 
         localRoot.querySelectorAll('[data-lsite]').forEach((b) => {
           b.addEventListener('click', () => {
             lState.site = b.dataset.lsite;
-            lState.stress = LOCAL_SITES[lState.site].stressDefault;
+            const nextSite = LOCAL_SITES[lState.site];
+            lState.stress = nextSite.stressDefault;
             lState.mitigated = false;
+            lState.selectedUnitId = null;
+            cam = { lat: nextSite.centerLat, lon: nextSite.centerLon, zoom: nextSite.defaultZoom };
             renderLocalCommand();
           });
         });
         localRoot.querySelectorAll('[data-lrole]').forEach((b) => {
           b.addEventListener('click', () => { lState.role = b.dataset.lrole; renderLocalCommand(); });
+        });
+        localRoot.querySelectorAll('[data-llayer]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const k = b.dataset.llayer;
+            lState.layers[k] = !lState.layers[k];
+            b.style.borderColor = lState.layers[k] ? 'rgba(0,245,255,0.48)' : 'transparent';
+            b.style.background = lState.layers[k] ? 'rgba(0,245,255,0.14)' : 'transparent';
+            b.style.color = lState.layers[k] ? '#f8fafc' : '#64748b';
+          });
+        });
+        localRoot.querySelectorAll('[data-lunit]').forEach((b) => {
+          b.addEventListener('click', () => {
+            lState.selectedUnitId = b.dataset.lunit;
+            renderLocalCommand();
+          });
         });
         localRoot.querySelector('#lcmd-mitigate')?.addEventListener('click', () => {
           lState.mitigated = !lState.mitigated;
@@ -1182,7 +1821,7 @@ const SOV_DEMO_LOOM_URL = '';
         });
         localRoot.querySelector('#lcmd-stress')?.addEventListener('input', (e) => {
           lState.stress = Number(e.target.value);
-          renderLocalCommand();
+          syncStressAndDossierDom();
         });
       }
 
