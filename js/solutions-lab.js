@@ -987,7 +987,209 @@ const SOV_DEMO_LOOM_URL = '';
       selectIndustry('logistics', true);
     }
 
-    /* ── BLUEPRINT CARDS FILTER + LOAD-IN-SIMULATOR + SPOTLIGHT HOVER ── */
+    /* ── HYPER-LOCAL CITY, PORT & REGIONAL GRID COMMAND + RBAC PERMISSIONED RAG ── */
+    const localRoot = document.getElementById('local-cmd-root');
+    if (localRoot) {
+      const LOCAL_SITES = {
+        london: {
+          id: 'london',
+          tab: '🇬🇧 Greater London · City & Grid',
+          kicker: 'METROPOLITAN GRID, BARRIER & FLEET OPS',
+          title: 'Greater London Corridor Command',
+          metricTitle: 'Borough Substation & Barrier Telemetry',
+          bars: [
+            { label: 'Canary Wharf E14 Feeder', val: '94% Load', pct: 94, col: '#ff2d55' },
+            { label: 'Thames Barrier Sec-2 Surge', val: '+1.4m AOD', pct: 76, col: '#f59e0b' },
+            { label: 'West London Vans SLA', val: '11m / 15m', pct: 84, col: '#34d399' }
+          ],
+          stressLabel: 'Evening Peak Demand Surge',
+          stressUnit: '% Load',
+          stressMin: 60, stressMax: 105, stressDefault: 94,
+          svg: (stress, mitigated) => `
+            <svg viewBox="0 0 520 230" style="width:100%;height:auto;display:block;border-radius:10px;background:#040a18;border:1px solid rgba(52,211,153,0.22);">
+              <path d="M 20,160 Q 120,145 190,128 T 320,115 T 430,126 L 500,132" fill="none" stroke="rgba(56,189,248,0.65)" stroke-width="8" stroke-linecap="round"/>
+              <line x1="95" y1="128" x2="250" y2="112" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+              <line x1="250" y1="112" x2="360" y2="104" stroke="${mitigated ? '#34d399' : (stress >= 90 ? '#ff2d55' : '#f59e0b')}" stroke-width="2.6"/>
+              <line x1="360" y1="104" x2="445" y2="122" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>
+              <circle cx="95" cy="128" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+              <text x="95" y="108" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">HEATHROW FLEET</text>
+              <circle cx="250" cy="112" r="9" fill="#00f5ff" stroke="#fff" stroke-width="1.5"/>
+              <text x="250" y="92" text-anchor="middle" fill="#00f5ff" font-size="9" font-weight="800">WESTMINSTER HQ</text>
+              <circle cx="360" cy="104" r="${mitigated ? 10 : 13}" fill="${mitigated ? '#34d399' : (stress >= 90 ? '#ff2d55' : '#f59e0b')}" stroke="#fff" stroke-width="1.8"/>
+              <text x="360" y="79" text-anchor="middle" fill="${mitigated ? '#34d399' : '#ff2d55'}" font-size="9.5" font-weight="800">CANARY WHARF (${mitigated ? '72%' : stress + '%'})</text>
+              <circle cx="445" cy="122" r="9" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+              <text x="445" y="156" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">BARRIER SEC-2</text>
+            </svg>`,
+          rbac: {
+            executive: '<strong>[CFO / EXEC CLEARANCE]</strong> Shifting 18 MW from Beckton Ring avoids <strong>£142,000</strong> SLA penalty across 3 Docklands clearing data centers; Q4 substation reinforcement CAPEX stands at <strong>£1.85M approved</strong>.',
+            ops: '<strong>[SITE OPS MANAGER]</strong> Execute <strong>SOP GRID-LON-04</strong> breaker transfer on Feeder E14-B; target load = <strong>72%</strong>. Financial CAPEX & trading-desk SLA penalty schedules are masked under OPS RBAC.',
+            auditor: '<strong>[EXTERNAL AUDITOR]</strong> Ofgem N-1 compliance verified across trailing 90 days · Checksum <code>sha256:9b41…e82a</code>. Live breaker control & commercial contract figures redacted.'
+          }
+        },
+        rotterdam: {
+          id: 'rotterdam',
+          tab: '🇳🇱 Port of Rotterdam · Terminal Ops',
+          kicker: 'PORT GATE, BERTH & COLD-CHAIN TERMINAL',
+          title: 'Maasvlakte II – Europoort – Gate-4 Terminal',
+          metricTitle: 'Berth & Reefer Queue Utilization',
+          bars: [
+            { label: 'Gate-4 Pharma Reefers (14x)', val: 'EUR 1,210/d/box', pct: 89, col: '#ff2d55' },
+            { label: 'Deep-Sea Crane Berth Utilization', val: '82% Cap', pct: 82, col: '#38bdf8' },
+            { label: 'Inland Barge & Rail Turnaround', val: '3.4 hrs Avg', pct: 91, col: '#34d399' }
+          ],
+          stressLabel: 'Customs Inspection Hold',
+          stressUnit: ' Hours',
+          stressMin: 12, stressMax: 96, stressDefault: 72,
+          svg: (stress, mitigated) => `
+            <svg viewBox="0 0 520 230" style="width:100%;height:auto;display:block;border-radius:10px;background:#040a18;border:1px solid rgba(56,189,248,0.22);">
+              <path d="M 15,85 L 220,95 L 365,120 L 505,135 L 505,175 L 15,150 Z" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
+              <rect x="65" y="102" width="110" height="32" rx="6" fill="rgba(16,185,129,0.2)" stroke="#34d399" stroke-width="1.5"/>
+              <text x="120" y="122" text-anchor="middle" fill="#34d399" font-size="9" font-weight="800">MAASVLAKTE BERTH</text>
+              <rect x="215" y="108" width="115" height="34" rx="6" fill="${mitigated ? 'rgba(16,185,129,0.2)' : 'rgba(255,45,85,0.22)'}" stroke="${mitigated ? '#34d399' : '#ff2d55'}" stroke-width="1.8"/>
+              <text x="272" y="129" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">GATE-4 (${mitigated ? 'CLEARED' : stress + 'h HOLD'})</text>
+              <rect x="370" y="126" width="110" height="32" rx="6" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="425" y="146" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">RAIL / BARGE EXIT</text>
+              <line x1="175" y1="118" x2="215" y2="125" stroke="#00f5ff" stroke-width="2.2"/>
+              <line x1="330" y1="125" x2="370" y2="140" stroke="${mitigated ? '#34d399' : '#f59e0b'}" stroke-width="2.2" stroke-dasharray="4 3"/>
+            </svg>`,
+          rbac: {
+            executive: '<strong>[CFO / EXEC CLEARANCE]</strong> Expediting 14 pharma reefers before Day-3 tariff tier saves <strong>EUR 16,940/day</strong> in Rotterdam demurrage and avoids Tier-1 customer SLA rebate ($45,000).',
+            ops: '<strong>[TERMINAL OPS]</strong> Assign priority Crane-B2 + customs pre-clearance slot for 14 reefer containers (Set-point 4.0°C). Margin & commercial rebate tables masked under OPS RBAC.',
+            auditor: '<strong>[CUSTOMS / GDP AUDITOR]</strong> Good Distribution Practice (GDP) cold-chain logs unbroken at 3.8–4.2°C across all 14 units · EU Customs Entry Ref <code>NL-RTM-88291</code>.'
+          }
+        },
+        texas: {
+          id: 'texas',
+          tab: '🇺🇸 Texas ERCOT · Regional Power Grid',
+          kicker: 'STATE-SCALE TRANSMISSION & LMP PRICE ENGINE',
+          title: 'Texas ERCOT High-Voltage Grid & Load Nodes',
+          metricTitle: 'Nodal LMP $/MWh & Reserve Headroom',
+          bars: [
+            { label: 'Houston Ship Channel Hub', val: '$148 / MWh', pct: 86, col: '#f59e0b' },
+            { label: 'Dallas–Fort Worth Metro', val: '$92 / MWh', pct: 64, col: '#38bdf8' },
+            { label: 'Permian West Wind Surplus', val: '$34 / MWh', pct: 35, col: '#34d399' }
+          ],
+          stressLabel: 'Statewide Peak Demand',
+          stressUnit: ' GW',
+          stressMin: 62, stressMax: 88, stressDefault: 79,
+          svg: (stress, mitigated) => `
+            <svg viewBox="0 0 520 230" style="width:100%;height:auto;display:block;border-radius:10px;background:#040a18;border:1px solid rgba(245,158,11,0.25);">
+              <polygon points="150,25 290,32 385,78 405,152 325,210 215,172 95,120 115,65" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.38)" stroke-width="1.5"/>
+              <line x1="150" y1="115" x2="270" y2="75" stroke="#34d399" stroke-width="2.2"/>
+              <line x1="270" y1="75" x2="275" y2="128" stroke="#38bdf8" stroke-width="2"/>
+              <line x1="275" y1="128" x2="368" y2="146" stroke="${mitigated ? '#34d399' : (stress >= 82 ? '#ff2d55' : '#f59e0b')}" stroke-width="2.6"/>
+              <circle cx="150" cy="115" r="8" fill="#34d399" stroke="#fff" stroke-width="1.4"/>
+              <text x="150" y="138" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="800">PERMIAN +WIND</text>
+              <circle cx="270" cy="75" r="9" fill="#38bdf8" stroke="#fff" stroke-width="1.4"/>
+              <text x="270" y="57" text-anchor="middle" fill="#bae6fd" font-size="9" font-weight="800">DFW METRO</text>
+              <circle cx="275" cy="128" r="8" fill="#00f5ff" stroke="#fff" stroke-width="1.4"/>
+              <text x="225" y="134" text-anchor="end" fill="#00f5ff" font-size="9" font-weight="800">AUSTIN ISO</text>
+              <circle cx="368" cy="146" r="11" fill="${mitigated ? '#34d399' : (stress >= 82 ? '#ff2d55' : '#f59e0b')}" stroke="#fff" stroke-width="1.6"/>
+              <text x="368" y="174" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="800">HOUSTON (${stress} GW)</text>
+            </svg>`,
+          rbac: {
+            executive: '<strong>[ENERGY TRADING CFO]</strong> Dispatching 350 MW BESS battery discharge + demand-response bid captures <strong>$410,000/4h</strong> peak LMP spread across Houston Zone.',
+            ops: '<strong>[GRID DISPATCHER]</strong> Trigger BESS Cluster-H4 + curtail 2 flexible industrial loads per <strong>ERCOT EEA-1</strong> threshold above 81 GW. Trading P&L curves masked under OPS RBAC.',
+            auditor: '<strong>[NERC / FERC AUDITOR]</strong> 345kV West-to-East thermal transfer limit stayed at 91.4% NERC ceiling; telemetry hash verified.'
+          }
+        }
+      };
+
+      const lState = { site: 'london', role: 'executive', stress: LOCAL_SITES.london.stressDefault, mitigated: false };
+
+      function renderLocalCommand() {
+        const s = LOCAL_SITES[lState.site];
+        localRoot.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${Object.values(LOCAL_SITES).map((site) => `
+                <button type="button" data-lsite="${site.id}" style="padding:7px 12px;border-radius:999px;font-family:inherit;font-size:10px;font-weight:800;cursor:pointer;border:1px solid ${lState.site === site.id ? '#34d399' : 'rgba(255,255,255,0.12)'};background:${lState.site === site.id ? 'rgba(16,185,129,0.16)' : 'rgba(255,255,255,0.03)'};color:${lState.site === site.id ? '#34d399' : '#94a3b8'};">
+                  ${site.tab}
+                </button>
+              `).join('')}
+            </div>
+
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span style="font-size:9px;font-weight:800;letter-spacing:0.1em;color:#94a3b8;text-transform:uppercase;margin-right:4px;">RBAC Role:</span>
+              ${[
+                { id: 'executive', lbl: 'Executive / CFO' },
+                { id: 'ops', lbl: 'Site Ops Mgr' },
+                { id: 'auditor', lbl: 'Auditor' }
+              ].map((r) => `
+                <button type="button" data-lrole="${r.id}" style="padding:5px 9px;border-radius:7px;font-family:inherit;font-size:9.5px;font-weight:800;cursor:pointer;border:1px solid ${lState.role === r.id ? 'rgba(0,245,255,0.55)' : 'rgba(255,255,255,0.1)'};background:${lState.role === r.id ? 'rgba(0,245,255,0.14)' : 'transparent'};color:${lState.role === r.id ? '#00f5ff' : '#94a3b8'};">
+                  ${r.lbl}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:start;" class="loc-cmd-grid">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
+                <div>
+                  <div style="font-size:9px;font-weight:800;letter-spacing:0.12em;color:#34d399;">${s.kicker}</div>
+                  <div style="font-size:16px;font-weight:800;color:#fff;margin-top:2px;">${s.title}</div>
+                </div>
+                <button type="button" id="lcmd-mitigate" style="padding:6px 11px;border-radius:8px;border:1px solid ${lState.mitigated ? '#34d399' : '#00f5ff'};background:${lState.mitigated ? 'rgba(16,185,129,0.18)' : 'rgba(0,245,255,0.14)'};color:${lState.mitigated ? '#6ee7b7' : '#00f5ff'};font-family:inherit;font-size:9.5px;font-weight:800;cursor:pointer;">
+                  ${lState.mitigated ? '✓ Action Executed (Reset)' : '⚡ Execute Automated Mitigation'}
+                </button>
+              </div>
+              ${s.svg(lState.stress, lState.mitigated)}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:11px;">
+              <div style="padding:12px;border-radius:11px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);">
+                <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">
+                  <span>${s.stressLabel}</span>
+                  <span style="color:#00f5ff;">${lState.stress}${s.stressUnit}</span>
+                </div>
+                <input type="range" id="lcmd-stress" min="${s.stressMin}" max="${s.stressMax}" value="${lState.stress}" style="width:100%;accent-color:#00f5ff;cursor:pointer;"/>
+              </div>
+
+              <div style="padding:12px;border-radius:11px;border:1px solid rgba(255,255,255,0.08);background:rgba(13,20,38,0.86);display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:9.5px;font-weight:800;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;">${s.metricTitle}</div>
+                ${s.bars.map((b) => `
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#e2e8f0;margin-bottom:3px;"><span>${b.label}</span><strong style="color:${b.col};">${b.val}</strong></div>
+                    <div style="height:5px;border-radius:999px;background:rgba(148,163,184,0.16);overflow:hidden;"><div style="width:${b.pct}%;height:100%;background:${b.col};border-radius:999px;"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="padding:12px;border-radius:11px;border:1px solid rgba(0,245,255,0.28);background:rgba(0,245,255,0.06);font-size:11px;line-height:1.58;color:#e2e8f0;">
+                <div style="font-size:8.5px;font-weight:800;letter-spacing:0.12em;color:#00f5ff;margin-bottom:5px;text-transform:uppercase;">✓ Permission-Aware RAG Output (${lState.role.toUpperCase()})</div>
+                ${s.rbac[lState.role]}
+              </div>
+            </div>
+          </div>
+          <style>@media (max-width:860px){ .loc-cmd-grid{ grid-template-columns:1fr !important; } }</style>
+        `;
+
+        localRoot.querySelectorAll('[data-lsite]').forEach((b) => {
+          b.addEventListener('click', () => {
+            lState.site = b.dataset.lsite;
+            lState.stress = LOCAL_SITES[lState.site].stressDefault;
+            lState.mitigated = false;
+            renderLocalCommand();
+          });
+        });
+        localRoot.querySelectorAll('[data-lrole]').forEach((b) => {
+          b.addEventListener('click', () => { lState.role = b.dataset.lrole; renderLocalCommand(); });
+        });
+        localRoot.querySelector('#lcmd-mitigate')?.addEventListener('click', () => {
+          lState.mitigated = !lState.mitigated;
+          renderLocalCommand();
+        });
+        localRoot.querySelector('#lcmd-stress')?.addEventListener('input', (e) => {
+          lState.stress = Number(e.target.value);
+          renderLocalCommand();
+        });
+      }
+
+      renderLocalCommand();
+    }
+
+    /* ── BLUEPRINT CARDS FILTER + LOAD-IN-DEMO-STUDIO + SPOTLIGHT HOVER ── */
     const filterBtns = document.querySelectorAll('.sol-filter-btn');
     const cards = document.querySelectorAll('.uc-card');
 
@@ -1013,8 +1215,22 @@ const SOV_DEMO_LOOM_URL = '';
     document.querySelectorAll('[data-load-sim]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const indId = btn.dataset.loadSim;
-        selectIndustry(indId, false);
-        const target = document.getElementById('sandbox');
+        const presetMap = {
+          logistics: 'business',
+          health: 'medical',
+          research: 'journalism',
+          legal: 'legal',
+          finance: 'finance',
+          energy: 'metro',
+          cyber: 'cyber',
+          safety: 'legal'
+        };
+        const targetPreset = presetMap[indId] || 'business';
+        const iframe = document.getElementById('sol-demo-iframe');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'sov_demo_load_preset', preset: targetPreset }, '*');
+        }
+        const target = document.getElementById('demo-studio');
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });

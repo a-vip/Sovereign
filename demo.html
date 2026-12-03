@@ -226,10 +226,69 @@
     .dm-dropzone:hover { background: rgba(var(--dm-accent-rgb), 0.11); border-color: var(--dm-accent); }
     .dm-byod-status { font-size: 9.6px; color: #10b981; line-height: 1.45; }
 
-    /* Center 3D Globe Stage */
-    .dm-stage { flex: 1; position: relative; min-width: 0; overflow: hidden; }
+    /* Center Stage (Supports Global 3D Globe, Localized City Map & Non-Globe Executive Terminals) */
+    .dm-stage { flex: 1; position: relative; min-width: 0; overflow: hidden; background: var(--dm-bg); }
     #dm-map-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
     #dm-map-canvas:active { cursor: grabbing; }
+
+    .dm-view-switch {
+      position: absolute; top: 10px; right: 12px; z-index: 22;
+      display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px;
+      background: var(--dm-panel); border: 1px solid rgba(var(--dm-accent-rgb), 0.34);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .dm-vs-btn {
+      padding: 4px 10px; border-radius: 999px; border: none; background: transparent;
+      color: var(--dm-muted); font-family: inherit; font-size: 8.6px; font-weight: 800;
+      letter-spacing: 0.05em; cursor: pointer; transition: all 0.16s; white-space: nowrap;
+    }
+    .dm-vs-btn.active {
+      background: rgba(var(--dm-accent-rgb), 0.18);
+      color: var(--dm-text);
+      box-shadow: 0 0 12px rgba(var(--dm-accent-rgb), 0.22);
+    }
+
+    .dm-native-panel {
+      position: absolute; inset: 0; z-index: 12; display: none; flex-direction: column;
+      gap: 12px; padding: 50px 14px 16px; overflow-y: auto; background: var(--dm-bg);
+    }
+    .dm-native-panel.open { display: flex; }
+
+    .dm-nt-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 13px; border-radius: 10px; background: var(--dm-card);
+      border: 1px solid rgba(var(--dm-accent-rgb), 0.28);
+    }
+    .dm-nt-kicker { font-size: 8.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--dm-accent); text-transform: uppercase; }
+    .dm-nt-title { font-size: 13px; font-weight: 800; color: var(--dm-text); margin-top: 2px; }
+    .dm-nt-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .dm-nt-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    @media (max-width: 960px) {
+      .dm-nt-grid2, .dm-nt-grid3 { grid-template-columns: 1fr; }
+    }
+    .dm-nt-card {
+      background: var(--dm-card); border: 1px solid var(--dm-border); border-radius: 10px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .dm-nt-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 800; color: var(--dm-text); }
+    .dm-nt-bar-track { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+    .dm-nt-bar-fill { height: 100%; border-radius: 999px; transition: width 0.28s ease; }
+    .dm-nt-table { width: 100%; border-collapse: collapse; font-size: 9.8px; }
+    .dm-nt-table th, .dm-nt-table td { padding: 7px 8px; border-bottom: 1px solid var(--dm-border); text-align: left; }
+    .dm-nt-table th { font-size: 8.4px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dm-muted); }
+    .dm-slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .dm-slider-head { display: flex; justify-content: space-between; font-size: 9.4px; color: var(--dm-text); font-weight: 700; }
+    .dm-slider-input { width: 100%; accent-color: var(--dm-accent); cursor: pointer; }
+    .dm-local-stage { position: relative; border-radius: 12px; border: 1px solid rgba(var(--dm-accent-rgb), 0.3); overflow: hidden; background: rgba(4, 10, 22, 0.92); min-height: 290px; }
+    html[data-demo-theme="light"] .dm-local-stage { background: #e2e8f0; }
+    .dm-node-flow { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; padding: 6px 2px; }
+    .dm-flow-box {
+      min-width: 148px; flex: 1; padding: 10px; border-radius: 9px; border: 1px solid var(--dm-border);
+      background: var(--dm-panel); display: flex; flex-direction: column; gap: 5px; position: relative;
+    }
+    .dm-flow-box.exposed { border-color: rgba(255, 45, 85, 0.65); background: rgba(255, 45, 85, 0.08); box-shadow: 0 0 18px rgba(255, 45, 85, 0.14); }
+    .dm-flow-box.isolated { border-color: rgba(16, 185, 129, 0.65); background: rgba(16, 185, 129, 0.08); }
+    .dm-flow-arrow { display: flex; align-items: center; color: var(--dm-muted); font-size: 14px; font-weight: 800; }
 
     .dm-map-hud-tl {
       position: absolute; top: 12px; left: 12px; z-index: 8; display: flex; gap: 6px; align-items: center;
@@ -488,15 +547,21 @@
         <div class="dm-left-body" id="dm-left-body"></div>
       </aside>
 
-      <!-- CENTER 3D VECTOR GLOBE STAGE -->
+      <!-- CENTER STAGE (NATIVE INDUSTRY WORKSPACE + 3D GLOBE + LOCAL MAP) -->
       <main class="dm-stage">
-        <div class="dm-map-hud-tl">
-          <span>● PRIVATE 3D VPC DEMO</span>
+        <div class="dm-map-hud-tl" id="dm-stage-hud">
+          <span>● PRIVATE VPC DEMO</span>
           <span>·</span>
-          <b>HOVER OR CLICK ANY PIN · SCROLL / PINCH TO ZOOM</b>
+          <b id="dm-stage-mode-hint">HOVER OR CLICK ANY PIN · SCROLL / PINCH TO ZOOM</b>
+        </div>
+
+        <div class="dm-view-switch" role="group" aria-label="Center visualization mode">
+          <button type="button" class="dm-vs-btn active" id="dm-vs-native" data-vsmode="native">◈ Industry View</button>
+          <button type="button" class="dm-vs-btn" id="dm-vs-globe" data-vsmode="globe">🌐 3D Globe</button>
         </div>
 
         <canvas id="dm-map-canvas" aria-label="Interactive White-Label Sovereign 3D Globe"></canvas>
+        <div class="dm-native-panel" id="dm-native-panel" aria-live="polite"></div>
 
         <!-- HOVER TELEMETRY TOOLTIP -->
         <div class="dm-hover-tip" id="dm-hover-tip"></div>
@@ -505,7 +570,7 @@
         <div class="dm-dossier" id="dm-dossier"></div>
 
         <!-- CLEAR MAP LEGEND -->
-        <div class="dm-legend">
+        <div class="dm-legend" id="dm-legend">
           <span><b style="color:#ff2d55;">●</b> Signal</span>
           <span><b style="color:var(--dm-accent);">◆</b> Facility</span>
           <span><b style="color:#f59e0b;">★</b> CSV Import</span>
@@ -513,7 +578,7 @@
         </div>
 
         <!-- ZOOM CONTROLS (WITH LIVE SLIDER) -->
-        <div class="dm-zoom-box">
+        <div class="dm-zoom-box" id="dm-zoom-box">
           <span id="dm-zoom-readout">1.0x</span>
           <input type="range" id="dm-z-slider" min="0.72" max="6.0" step="0.1" value="1.0" aria-label="Zoom 3D globe" style="width:62px;accent-color:var(--dm-accent);cursor:pointer;" />
           <button type="button" class="dm-zbtn" id="dm-z-in" title="Zoom in">+</button>
@@ -522,7 +587,7 @@
         </div>
 
         <!-- LIVE OVERLAYS DOCK -->
-        <div class="dm-dock">
+        <div class="dm-dock" id="dm-dock">
           <button type="button" class="dm-ov-btn active" data-ov="assets">◆ FACILITIES</button>
           <button type="button" class="dm-ov-btn active" data-ov="arcs">⟿ CORRIDORS</button>
           <button type="button" class="dm-ov-btn active" data-ov="geofences">◎ GEOFENCES</button>
@@ -562,8 +627,8 @@
 
   <div class="dm-toast" id="dm-toast"></div>
 
-  <script src="js/world-coastlines.js?v=20261128f"></script>
-  <script src="js/demo-studio.js?v=20261128f"></script>
+  <script src="js/world-coastlines.js?v=20261203a"></script>
+  <script src="js/demo-studio.js?v=20261203a"></script>
 </body>
 
 </html>

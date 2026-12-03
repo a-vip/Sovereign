@@ -20,6 +20,8 @@
     business: {
       id: 'business',
       short: 'Business & Supply Chain',
+      nativeView: 'globe',
+      nativeLabel: 'Global 3D Globe',
       brandDefault: 'Vanguard Global Ops',
       subtitle: 'SUPPLY CHAIN & MARITIME COMMAND',
       accentDefault: 'cyan',
@@ -86,6 +88,8 @@ Jebel Ali Distribution Node,25.01,55.06,HUB,Active,Middle East transshipment buf
     medical: {
       id: 'medical',
       short: 'Science, Pharma & Medical Labs',
+      nativeView: 'clinical_board',
+      nativeLabel: 'Cold-Chain & Trial Board',
       brandDefault: 'Helix BioLabs Command',
       subtitle: 'CLINICAL TRIALS, COLD-CHAIN & LAB RAG',
       accentDefault: 'emerald',
@@ -151,6 +155,8 @@ Munich Oncology Site MUN-02,48.14,11.58,TRIAL OPS,+22% Enrol,Awaiting QP electro
     journalism: {
       id: 'journalism',
       short: 'Journalism & Investigative Research',
+      nativeView: 'entity_graph',
+      nativeLabel: 'FOIA & Ownership Graph',
       brandDefault: 'Meridian Investigative Desk',
       subtitle: 'OSINT, FOIA ARCHIVE & ADMIRALTY VERIFICATION',
       accentDefault: 'amber',
@@ -214,6 +220,8 @@ Nairobi ASN-33771 Probe Node,-1.29,36.82,DIGITAL RIGHTS,41.2% Drop,640 OONI meas
     legal: {
       id: 'legal',
       short: 'Legal, M&A & Regulatory',
+      nativeView: 'compliance_matrix',
+      nativeLabel: 'Statutory Matrix & Diff',
       brandDefault: 'Sterling Counsel AI',
       subtitle: '60-JURISDICTION STATUTORY & CONTRACT RAG',
       accentDefault: 'violet',
@@ -277,6 +285,8 @@ Sacramento CalOES Filing,38.58,-121.49,US STATE LAW,24h Clock,California SB 53 s
     finance: {
       id: 'finance',
       short: 'Finance, Insurance & Energy',
+      nativeView: 'risk_terminal',
+      nativeLabel: 'VaR & Macro Stress Desk',
       brandDefault: 'Meridian Capital Risk',
       subtitle: 'PORTFOLIO EXPOSURE, SANCTIONS & ENERGY RADAR',
       accentDefault: 'sky',
@@ -340,6 +350,8 @@ Sabine Pass LNG Terminal,29.73,-93.87,ENERGY / WX,T+46h Cone,HSE OPS-77 manifold
     cyber: {
       id: 'cyber',
       short: 'Enterprise CISO & Security',
+      nativeView: 'cyber_topology',
+      nativeLabel: 'Kill-Chain Attack Graph',
       brandDefault: 'Apex Security SOC',
       subtitle: 'GEO-CORRELATED THREAT & PLAYBOOK HUB',
       accentDefault: 'crimson',
@@ -394,12 +406,83 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
           { label: 'Playbook Vault', val: `${pr.docs.length + state.userDocs.length} docs`, cls: 'good', sub: 'Air-gapped RAG' }
         ];
       }
+    },
+
+    metro: {
+      id: 'metro',
+      short: 'City, Utilities & Regional Ops',
+      nativeView: 'local_map',
+      nativeLabel: 'London & Thames Grid Map',
+      brandDefault: 'Thames Metro & Grid Command',
+      subtitle: 'GREATER LONDON SUBSTATIONS, FLOOD GATES & DISPATCH',
+      accentDefault: 'emerald',
+      centerLat: 51.505, centerLon: -0.11,
+      opsTitle: 'LONDON BOROUGH GRID & RESPONSE DISPATCH',
+      sampleCsv: `name,lat,lon,category,metric,notes
+Greenwich Substation B4,51.483,0.005,GRID,88% Load,Step-down transformer monitoring peak evening demand
+Heathrow Cargo Feeder,51.470,-0.454,TRANSIT,Nominal,Dedicated SLA fleet dispatch corridor active`,
+      signals: [
+        { id: 'mt1', sev: 5, cat: 'GRID LOAD', title: 'Canary Wharf & Poplar Feeder Substation Load Hits 94% Thermal Warning', loc: 'Canary Wharf, London', lat: 51.505, lon: -0.02, time: '8m ago', grade: 'A1', actionLabel: 'Shift 18 MW via Beckton', resolvedLabel: 'Load Balanced (72%)', summary: 'Evening trading-floor & data center demand spiked 94% capacity; SOP GRID-LON-04 shifts 18 MW from Beckton Interconnect.', source: 'UKPN Telemetry + SCADA Mirror' },
+        { id: 'mt2', sev: 4, cat: 'FLOOD GATE', title: 'Thames Tidal Surge +1.4m Forecast — Barking Creek Barrier Sector-2 Alert', loc: 'Woolwich / Barking', lat: 51.497, lon: 0.066, time: '31m ago', grade: 'A1', actionLabel: 'Verify Gate-2 Hydraulics', resolvedLabel: 'Gate-2 Armed', summary: 'Environment Agency tide gauge crosses 4.1m AOD warning band ahead of 02:15 UTC peak.', source: 'EA Thames Barrier Feed' },
+        { id: 'mt3', sev: 3, cat: 'TRANSIT FLEET', title: 'A406 North Circular Lane Closure Reroutes 11 Field Crew Vans', loc: 'Wembley / West London', lat: 51.552, lon: -0.279, time: '1h ago', grade: 'A1', actionLabel: 'Dispatch via M4 Bypass', resolvedLabel: 'SLA Preserved (11m)', summary: 'Automated dispatch solver reroutes rapid-response vans to hold <15m urban response SLA.', source: 'TfL Unified API + Fleet GPS' },
+        { id: 'mt4', sev: 2, cat: 'WATER PRESSURE', title: 'Slough Treatment Reservoir Trunk Main — Acoustic Leak Check Cleared', loc: 'Slough / M4 Corridor', lat: 51.510, lon: -0.595, time: '3h ago', grade: 'A1', actionLabel: 'Log Scheduled Inspection', resolvedLabel: 'Logged Clean', summary: 'Automated pressure-transient sensor confirmed nominal 4.6 bar baseline.', source: 'Thames Telemetry Grid' }
+      ],
+      opsRows: [
+        { id: 'SUB-E14', label: 'Substation E14 (Canary Wharf)', route: 'Docklands · 94% Peak Load', lat: 51.505, lon: -0.02, risk: 'crit', statusText: '94% LOAD', doneText: 'BALANCED (72%)', detail: 'Shift 18 MW load onto Beckton B-Ring to preserve N-1 redundancy.', actionText: 'Balance Load' },
+        { id: 'BAR-WOOL', label: 'Thames Barrier Sector-2 Gate', route: 'Woolwich · +1.4m Surge', lat: 51.497, lon: 0.066, risk: 'warn', statusText: 'SURGE WATCH', doneText: 'GATE-2 ARMED', detail: 'Pre-close hydraulic self-check required 90m before tidal crest.', actionText: 'Arm Barrier' },
+        { id: 'FLEET-W1', label: 'West London Field Crews (11 Vans)', route: 'Heathrow ↔ Slough · A406 Delay', lat: 51.53, lon: -0.34, risk: 'warn', statusText: '18m ETA RISK', doneText: '11m SLA LOCKED', detail: 'Rerouting around A406 keeps emergency response inside 15m SLA.', actionText: 'Push Route' },
+        { id: 'WAT-SL4', label: 'Slough Trunk Main Sector-4', route: 'Thames Valley · 4.6 bar', lat: 51.51, lon: -0.595, risk: 'ok', statusText: 'NOMINAL', doneText: 'VERIFIED', detail: 'Zero acoustic anomaly over trailing 24h window.', actionText: 'Verified', defaultDone: true }
+      ],
+      arcs: [
+        { from: [51.507, -0.127], to: [51.505, -0.02], color: '#34d399', label: 'Westminster–Canary Wharf Grid' },
+        { from: [51.505, -0.02], to: [51.497, 0.066], color: '#f59e0b', label: 'Docklands–Thames Barrier Link' },
+        { from: [51.47, -0.454], to: [51.507, -0.127], color: '#38bdf8', label: 'Heathrow–Central Fleet Trunk' }
+      ],
+      facilities: [
+        { lat: 51.507, lon: -0.127, label: 'WESTMINSTER HUB', role: 'Central Command · 62% Load' },
+        { lat: 51.505, lon: -0.02, label: 'CANARY WHARF E14', role: 'Primary Substation · 94% Load' },
+        { lat: 51.497, lon: 0.066, label: 'THAMES BARRIER', role: 'Tidal Flood Defense · Surge Watch' },
+        { lat: 51.47, lon: -0.454, label: 'HEATHROW CARGO', role: 'West Fleet Staging Depot' }
+      ],
+      geofences: [{ lat: 51.497, lon: 0.066, radiusDeg: 0.12, label: 'TIDAL SURGE SECTOR' }],
+      docs: [
+        { id: 'mtd1', name: 'UKPN_London_Feeder_Redundancy_SOP-04.pdf', meta: 'Section 3.1 · SCADA Control Manual', snippet: 'When Canary Wharf substation E14 sustains >90% MVA load for 10+ minutes, shift 18 MW onto Beckton Ring B while maintaining N-1 transformer headroom.', pinId: 'mt1' },
+        { id: 'mtd2', name: 'EA_Thames_Barrier_Tidal_Closure_Playbook.pdf', meta: 'Protocol T-41 · Civil Contingencies', snippet: 'Hydraulic Sector-2 pre-closure arming checklist executes automatically whenever Woolwich surge forecast exceeds +1.2m AOD.', pinId: 'mt2' }
+      ],
+      prompts: [
+        {
+          q: 'How do we relieve Canary Wharf E14 thermal load and keep our West London van SLA under 15 minutes?',
+          a: 'Per <strong>UKPN SOP-04 (§3.1)</strong>, shift <strong>18 MW</strong> onto Beckton Ring B immediately to drop E14 from 94% to 72% load {{1}}. On road dispatch, rerouting 11 vans off the A406 holds urban SLA at <strong>11 minutes</strong> {{2}}.',
+          cites: ['mtd1', 'mtd2']
+        },
+        {
+          q: 'Check Thames Barrier Sector-2 readiness against tonight\'s surge forecast.',
+          a: 'Projected +1.4m tidal surge crosses the <strong>Protocol T-41</strong> (+1.2m AOD) threshold, requiring Sector-2 hydraulic pre-arming 90 minutes prior to crest {{1}}.',
+          cites: ['mtd2']
+        }
+      ],
+      computeKpis(pr, doneOps, customPins) {
+        const balanced = doneOps.has('SUB-E14');
+        const open = pr.opsRows.filter((r) => !doneOps.has(r.id)).length;
+        return [
+          { label: 'Substation E14', val: balanced ? '72%' : '94%', cls: balanced ? 'good' : 'danger', sub: balanced ? 'N-1 Balanced' : 'Load shift pending' },
+          { label: 'Dispatch SLA', val: doneOps.has('FLEET-W1') ? '11m' : '18m', cls: doneOps.has('FLEET-W1') ? 'good' : 'warn', sub: 'Target < 15m urban' },
+          { label: 'Local Assets', val: String(pr.facilities.length + customPins.length), cls: 'accent', sub: 'Greater London grid' },
+          { label: 'Open Alerts', val: String(open), cls: open ? 'warn' : 'good', sub: `${pr.docs.length + state.userDocs.length} SOP docs` }
+        ];
+      }
     }
   };
 
-  /* ── GLOBAL WORKSPACE STATE (100% 3D GLOBE) ── */
+  /* ── GLOBAL WORKSPACE STATE (NATIVE INDUSTRY VIEWS + 3D GLOBE + LOCAL MAPS) ── */
   const state = {
     presetId: 'business',
+    stageMode: 'native', // 'native' (auto uses industry's native view) | 'globe'
+    stressOil: 12,
+    stressDelay: 6,
+    stressRates: 25,
+    isolatedHost: false,
+    qpSigned: false,
     brandName: '',
     subtitle: '',
     logoDataUrl: '',
@@ -415,7 +498,7 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
     aiOpen: true,
     doneOpsByPreset: {},
     resolvedSignals: new Set(),
-    customPins: [],     // Real geo-parsed CSV rows plotted live on the 3D globe!
+    customPins: [],     // Real geo-parsed CSV rows plotted live!
     userDocs: [],       // Real uploaded / pasted local documents indexed into Private AI!
     selectedModules: ['3D Spatial Engine', 'Private Citation-Locked RAG AI', 'Live CSV/SQL/ERP Ingestion', 'Statutory & Audit Exports'],
     mobileView: 'globe'
@@ -704,10 +787,38 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
     const sevColor = (s) => ({ 5: '#ff2d55', 4: '#ff6b35', 3: '#facc15', 2: '#22c55e', 1: '#38bdf8' }[s] || '#00f5ff');
 
     let t0 = performance.now();
+    const DEMO_SAT_CACHE = {};
+    function getDemoSatSprite(color) {
+      if (DEMO_SAT_CACHE[color]) return DEMO_SAT_CACHE[color];
+      const size = 34;
+      const dpr = 2;
+      const c = document.createElement('canvas');
+      c.width = size * dpr;
+      c.height = size * dpr;
+      const cx2 = c.getContext('2d');
+      cx2.scale(dpr, dpr);
+      const mid = size / 2;
+      const grad = cx2.createRadialGradient(mid, mid, 1, mid, mid, mid * 0.9);
+      grad.addColorStop(0, `${color}cc`);
+      grad.addColorStop(0.5, `${color}40`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      cx2.fillStyle = grad;
+      cx2.fillRect(0, 0, size, size);
+      cx2.font = '17px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+      cx2.textAlign = 'center';
+      cx2.textBaseline = 'middle';
+      cx2.fillText('🛰️', mid, mid + 0.5);
+      DEMO_SAT_CACHE[color] = { canvas: c, size };
+      return DEMO_SAT_CACHE[color];
+    }
+
     function frame(now) {
       requestAnimationFrame(frame);
-      const elapsed = (now - t0) * 0.001;
+      if (document.hidden) return;
       const pr = PRESETS[state.presetId];
+      const activeMode = state.stageMode === 'globe' ? 'globe' : (pr.nativeView || 'globe');
+      if (activeMode !== 'globe') return;
+      const elapsed = Math.max(0, (now - t0) * 0.001);
       const acc = ACCENTS[state.accentKey] || ACCENTS.cyan;
       const [ar, ag, ab] = acc.rgb;
       const light = state.uiMode === 'light';
@@ -886,15 +997,9 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
           const uNow = llUnit(latNow, lonNow);
           const pSat = proj3D([uNow[0] * altScale, uNow[1] * altScale, uNow[2] * altScale], cLon, sLon, cLat, sLat, cx, cy, R);
           if (pSat.z > -0.1) {
-            ctx.save();
-            ctx.translate(pSat.x, pSat.y);
-            ctx.rotate(-0.4);
-            ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
-            ctx.fillRect(-8, -2, 4.5, 4); ctx.strokeRect(-8, -2, 4.5, 4);
-            ctx.fillRect(3.5, -2, 4.5, 4); ctx.strokeRect(3.5, -2, 4.5, 4);
-            ctx.fillStyle = sat.col;
-            ctx.fillRect(-2.4, -2.6, 4.8, 5.2); ctx.strokeRect(-2.4, -2.6, 4.8, 5.2);
-            ctx.restore();
+            const spr = getDemoSatSprite(sat.col);
+            const h = spr.size / 2;
+            ctx.drawImage(spr.canvas, pSat.x - h, pSat.y - h, spr.size, spr.size);
             if (state.overlays.labels) {
               ctx.font = '800 8px "JetBrains Mono", monospace';
               ctx.fillStyle = sat.col;
@@ -1007,10 +1112,11 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
         const isResolved = state.resolvedSignals.has(sig.id);
         const col = isResolved ? '#10b981' : sevColor(sig.sev);
         const isSel = state.selectedItem && state.selectedItem.id === sig.id;
-        const pulse = (elapsed * (isSel ? 2.1 : 1.1) + i * 0.25) % 1;
+        const pulse = Math.abs((elapsed * (isSel ? 2.1 : 1.1) + i * 0.25) % 1);
+        const pulseRadius = Math.max(1, 6 + pulse * (isSel ? 22 : 14));
 
         ctx.strokeStyle = col; ctx.globalAlpha = (1 - pulse) * (isSel ? 0.95 : 0.65); ctx.lineWidth = isSel ? 2 : 1.2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 6 + pulse * (isSel ? 22 : 14), 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, pulseRadius, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 6.2 : 5, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
@@ -1042,6 +1148,399 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
   }
 
   let mapEngine = null;
+
+  function renderNativeWorkspace() {
+    const pr = PRESETS[state.presetId] || PRESETS.business;
+    const effectiveView = state.stageMode === 'globe' ? 'globe' : (pr.nativeView || 'globe');
+    const panel = document.getElementById('dm-native-panel');
+    const canvasEl = document.getElementById('dm-map-canvas');
+    const legendEl = document.getElementById('dm-legend');
+    const zoomEl = document.getElementById('dm-zoom-box');
+    const dockEl = document.getElementById('dm-dock');
+    const hudHint = document.getElementById('dm-stage-mode-hint');
+    const nativeBtn = document.getElementById('dm-vs-native');
+    const globeBtn = document.getElementById('dm-vs-globe');
+
+    if (nativeBtn) {
+      nativeBtn.textContent = `◈ ${pr.nativeLabel || 'Industry View'}`;
+      nativeBtn.classList.toggle('active', state.stageMode !== 'globe');
+    }
+    if (globeBtn) globeBtn.classList.toggle('active', state.stageMode === 'globe');
+
+    const isGlobe = effectiveView === 'globe';
+    if (panel) panel.classList.toggle('open', !isGlobe);
+    if (canvasEl) canvasEl.style.display = isGlobe ? 'block' : 'none';
+    if (legendEl) legendEl.style.display = isGlobe ? 'flex' : 'none';
+    if (zoomEl) zoomEl.style.display = isGlobe ? 'flex' : 'none';
+    if (dockEl) dockEl.style.display = isGlobe ? 'flex' : 'none';
+    if (hudHint) {
+      hudHint.textContent = isGlobe
+        ? 'HOVER OR CLICK ANY PIN · SCROLL / PINCH TO ZOOM'
+        : `${pr.nativeLabel ? pr.nativeLabel.toUpperCase() : 'EXECUTIVE TERMINAL'} · SWITCH TO 3D GLOBE TOP RIGHT`;
+    }
+    if (isGlobe || !panel) return;
+
+    const doneSet = state.doneOpsByPreset[pr.id] || new Set();
+
+    if (effectiveView === 'local_map') {
+      const subDone = doneSet.has('SUB-E14');
+      const fleetDone = doneSet.has('FLEET-W1');
+      const gateDone = doneSet.has('BAR-WOOL');
+      panel.innerHTML = `
+        <div class="dm-nt-banner">
+          <div>
+            <div class="dm-nt-kicker">🇬🇧 HYPER-LOCAL METROPOLITAN COMMAND · NO WORLD GLOBE REQUIRED</div>
+            <div class="dm-nt-title">Greater London &amp; Thames Corridor — Substations, Flood Barriers &amp; Dispatch</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="dm-pill active">SUBSTATIONS</span>
+            <span class="dm-pill active">FLOOD SECTORS</span>
+            <span class="dm-pill active">FLEET DISPATCH</span>
+          </div>
+        </div>
+
+        <div class="dm-local-stage" style="padding:12px;">
+          <svg viewBox="0 0 760 295" style="width:100%;height:auto;max-height:310px;display:block;" aria-label="Greater London Regional Tactical Map">
+            <defs>
+              <pattern id="dm-lgrid" width="38" height="38" patternUnits="userSpaceOnUse">
+                <path d="M 38 0 L 0 0 0 38" fill="none" stroke="rgba(var(--dm-accent-rgb),0.09)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="760" height="295" fill="url(#dm-lgrid)" rx="8"/>
+            <ellipse cx="380" cy="148" rx="310" ry="118" fill="rgba(16,185,129,0.04)" stroke="rgba(var(--dm-accent-rgb),0.22)" stroke-dasharray="5 5" stroke-width="1.2"/>
+            <!-- River Thames Path -->
+            <path d="M 40,210 Q 145,192 215,175 T 360,152 T 490,145 T 625,160 L 725,168" fill="none" stroke="rgba(56,189,248,0.65)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M 40,210 Q 145,192 215,175 T 360,152 T 490,145 T 625,160 L 725,168" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="20" stroke-linecap="round"/>
+            <!-- Dispatch & Feeder Lines -->
+            <line x1="125" y1="168" x2="345" y2="144" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+            <line x1="345" y1="144" x2="495" y2="132" stroke="${subDone ? '#10b981' : '#ff2d55'}" stroke-width="2.4"/>
+            <line x1="495" y1="132" x2="622" y2="154" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>
+            <!-- Tidal Surge Geofence -->
+            <circle cx="622" cy="154" r="38" fill="${gateDone ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.16)'}" stroke="${gateDone ? '#10b981' : '#f59e0b'}" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <!-- Heathrow / Slough -->
+            <circle cx="125" cy="168" r="10" fill="${fleetDone ? '#10b981' : '#38bdf8'}" stroke="#fff" stroke-width="1.5"/>
+            <text x="125" y="148" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="800">HEATHROW / M4 CORRIDOR</text>
+            <text x="125" y="192" text-anchor="middle" fill="#94a3b8" font-size="9">${fleetDone ? '11m SLA Cleared' : '18m A406 Delay'}</text>
+            <!-- Westminster Hub -->
+            <circle cx="345" cy="144" r="11" fill="#00f5ff" stroke="#fff" stroke-width="1.5"/>
+            <text x="345" y="122" text-anchor="middle" fill="#00f5ff" font-size="10" font-weight="800">WESTMINSTER GRID HQ</text>
+            <!-- Canary Wharf E14 -->
+            <circle cx="495" cy="132" r="${subDone ? 12 : 16}" fill="${subDone ? '#10b981' : '#ff2d55'}" stroke="#fff" stroke-width="2"/>
+            <text x="495" y="106" text-anchor="middle" fill="${subDone ? '#10b981' : '#ff2d55'}" font-size="10.5" font-weight="800">CANARY WHARF E14 (${subDone ? '72%' : '94% THERMAL'})</text>
+            <!-- Thames Barrier -->
+            <circle cx="622" cy="154" r="10" fill="${gateDone ? '#10b981' : '#f59e0b'}" stroke="#fff" stroke-width="1.5"/>
+            <text x="622" y="210" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">THAMES BARRIER SEC-2</text>
+          </svg>
+        </div>
+
+        <div class="dm-nt-grid3">
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Substation E14 Peak Load</span><span style="color:${subDone ? '#10b981' : '#ff2d55'};">${subDone ? '72% Safe' : '94% Alert'}</span></div>
+            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${subDone ? 72 : 94}%;background:${subDone ? '#10b981' : '#ff2d55'};"></div></div>
+            <button type="button" class="dm-mini-btn ${subDone ? 'done' : 'primary'}" data-nt-op="SUB-E14">${subDone ? '✓ Load Balanced on Beckton Ring' : '⚡ Shift 18 MW to Beckton'}</button>
+          </div>
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Thames Barrier Surge (+1.4m)</span><span style="color:${gateDone ? '#10b981' : '#f59e0b'};">${gateDone ? 'Armed' : 'Pre-Arm Due'}</span></div>
+            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${gateDone ? 100 : 68}%;background:${gateDone ? '#10b981' : '#f59e0b'};"></div></div>
+            <button type="button" class="dm-mini-btn ${gateDone ? 'done' : 'primary'}" data-nt-op="BAR-WOOL">${gateDone ? '✓ Gate-2 Hydraulics Verified' : '⚡ Arm Sector-2 Hydraulics'}</button>
+          </div>
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>West London Fleet SLA (11 Vans)</span><span style="color:${fleetDone ? '#10b981' : '#f59e0b'};">${fleetDone ? '11m ETA' : '18m Risk'}</span></div>
+            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${fleetDone ? 92 : 60}%;background:${fleetDone ? '#10b981' : '#f59e0b'};"></div></div>
+            <button type="button" class="dm-mini-btn ${fleetDone ? 'done' : 'primary'}" data-nt-op="FLEET-W1">${fleetDone ? '✓ Rerouted via M4 Bypass' : '⚡ Push M4 Dispatch Bypass'}</button>
+          </div>
+        </div>
+      `;
+    } else if (effectiveView === 'risk_terminal') {
+      const oilShockImpact = state.stressOil * 0.42;
+      const freightImpact = state.stressDelay * 0.85;
+      const rateImpact = Math.abs(state.stressRates) * 0.032;
+      const totalVar = (42.5 + oilShockImpact + freightImpact + rateImpact).toFixed(1);
+      const semiHit = (4.2 + state.stressOil * 0.14 + state.stressDelay * 0.25).toFixed(1);
+      const energyBoost = (state.stressOil * 0.36 - 1.2).toFixed(1);
+      const logisticsHit = (1.8 + state.stressDelay * 0.55).toFixed(1);
+      panel.innerHTML = `
+        <div class="dm-nt-banner">
+          <div>
+            <div class="dm-nt-kicker">◈ QUANTITATIVE PORTFOLIO RISK &amp; UNDERWRITING TERMINAL</div>
+            <div class="dm-nt-title">Real-Time Stress-Test Engine · Drag Sliders to Recalculate VaR &amp; Hedges</div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:#f59e0b;">Portfolio 99% VaR: $${totalVar}M</div>
+        </div>
+
+        <div class="dm-nt-grid3">
+          <div class="dm-nt-card">
+            <div class="dm-slider-row">
+              <div class="dm-slider-head"><span>Brent Oil Shock</span><strong style="color:#f59e0b;">+${state.stressOil}%</strong></div>
+              <input type="range" id="dm-sl-oil" class="dm-slider-input" min="-10" max="40" value="${state.stressOil}"/>
+            </div>
+            <div class="dm-slider-row">
+              <div class="dm-slider-head"><span>Red Sea Freight Delay</span><strong style="color:#ff2d55;">+${state.stressDelay} days</strong></div>
+              <input type="range" id="dm-sl-delay" class="dm-slider-input" min="0" max="21" value="${state.stressDelay}"/>
+            </div>
+            <div class="dm-slider-row">
+              <div class="dm-slider-head"><span>Central Bank Move</span><strong style="color:#38bdf8;">${state.stressRates > 0 ? '+' : ''}${state.stressRates} bps</strong></div>
+              <input type="range" id="dm-sl-rates" class="dm-slider-input" min="-100" max="100" step="5" value="${state.stressRates}"/>
+            </div>
+          </div>
+
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Sector Sensitivity (Stressed NAV Δ)</span><span>Live</span></div>
+            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Semiconductors (Taiwan)</span><strong style="color:#ff2d55;">-${semiHit}%</strong></div>
+            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${Math.min(100, Number(semiHit) * 5)}%;background:#ff2d55;"></div></div>
+            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Maritime &amp; Reinsurance</span><strong style="color:#f59e0b;">-${logisticsHit}%</strong></div>
+            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${Math.min(100, Number(logisticsHit) * 5)}%;background:#f59e0b;"></div></div>
+            <div style="font-size:9.5px;display:flex;justify-content:space-between;"><span>Energy &amp; LNG Infrastructure</span><strong style="color:${Number(energyBoost) >= 0 ? '#10b981' : '#f59e0b'};">${Number(energyBoost) >= 0 ? '+' : ''}${energyBoost}%</strong></div>
+            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${Math.min(100, Math.abs(Number(energyBoost)) * 6)}%;background:#10b981;"></div></div>
+          </div>
+
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Automated Mandate Action</span><span style="color:#00f5ff;">IC Memo Q3</span></div>
+            <p style="font-size:9.8px;color:var(--dm-muted);line-height:1.5;">Under stressed +${state.stressDelay}d freight &amp; +${state.stressOil}% energy scenario, semi lead-times exceed 14w threshold (${doneSet.has('SEMI-HEDGE') ? '40% Collar Active' : 'Put Collar Recommended'}).</p>
+            <button type="button" class="dm-mini-btn ${doneSet.has('SEMI-HEDGE') ? 'done' : 'primary'}" data-nt-op="SEMI-HEDGE">
+              ${doneSet.has('SEMI-HEDGE') ? '✓ 40% Downside Put Collar Armed' : '⚡ Arm 40% Semi Put Collar'}
+            </button>
+          </div>
+        </div>
+      `;
+    } else if (effectiveView === 'compliance_matrix') {
+      const art73Done = doneSet.has('EU-ART73');
+      const dpaDone = doneSet.has('DPA-VND');
+      panel.innerHTML = `
+        <div class="dm-nt-banner">
+          <div>
+            <div class="dm-nt-kicker">⚖️ STATUTORY OBLIGATIONS &amp; VENDOR DPA AUDIT TERMINAL</div>
+            <div class="dm-nt-title">Cross-Border Incident Reporting Clocks &amp; Contract Redline Readiness</div>
+          </div>
+          <span class="dm-pill active">60+ JURISDICTIONS INDEXED</span>
+        </div>
+
+        <div class="dm-nt-card">
+          <div class="dm-nt-card-head"><span>Side-by-Side Statutory Clock Comparison</span><span style="color:#b366ff;">Live Law Diff</span></div>
+          <table class="dm-nt-table">
+            <thead><tr><th>Jurisdiction &amp; Statute</th><th>Critical Clock</th><th>Standard Filing</th><th>Local Rep</th><th>Client Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>European Union</strong> · Reg (EU) 2024/1689 Art. 73</td>
+                <td style="color:#ff2d55;font-weight:800;">≤ 48 Hours</td>
+                <td>≤ 15 Days</td>
+                <td>Mandatory (Art. 22)</td>
+                <td style="color:${art73Done ? '#10b981' : '#f59e0b'};font-weight:800;">${art73Done ? 'SIGNED OFF' : '2 MUNICH GAPS'}</td>
+                <td><button type="button" class="dm-mini-btn ${art73Done ? 'done' : 'primary'}" data-nt-op="EU-ART73">${art73Done ? '✓ Done' : 'Sign SOP'}</button></td>
+              </tr>
+              <tr>
+                <td><strong>California</strong> · SB 53 (§22757.12)</td>
+                <td style="color:#ff2d55;font-weight:800;">≤ 24 Hours</td>
+                <td>≤ 15 Days (CalOES)</td>
+                <td>US Registered Agent</td>
+                <td style="color:${doneSet.has('CA-SB53') ? '#10b981' : '#f59e0b'};font-weight:800;">${doneSet.has('CA-SB53') ? 'VERIFIED' : 'REVIEW DUE'}</td>
+                <td><button type="button" class="dm-mini-btn ${doneSet.has('CA-SB53') ? 'done' : 'primary'}" data-nt-op="CA-SB53">${doneSet.has('CA-SB53') ? '✓ Done' : 'Approve'}</button></td>
+              </tr>
+              <tr>
+                <td><strong>South Korea</strong> · AI Basic Act Art. 36</td>
+                <td style="color:#f59e0b;font-weight:800;">Immediate</td>
+                <td>Annual Safety</td>
+                <td>Domestic Agent Req.</td>
+                <td style="color:#10b981;font-weight:800;">DESIGNATED</td>
+                <td><button type="button" class="dm-mini-btn done" data-nt-op="ROK-ART36">✓ Active</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dm-nt-grid2">
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Vendor DPA §8.4 Clause Redline Scan (184 Contracts)</span><span style="color:${dpaDone ? '#10b981' : '#ff2d55'};">${dpaDone ? '100% Updated' : '3 Legacy DPAs'}</span></div>
+            <div style="font-size:9.6px;line-height:1.5;background:rgba(255,45,85,0.08);border-left:2px solid #ff2d55;padding:7px 9px;">
+              <strong>Legacy 2024 Clause (Removed):</strong> "Subprocessor may retain anonymized API prompts for service quality evaluation."
+            </div>
+            <div style="font-size:9.6px;line-height:1.5;background:rgba(16,185,129,0.08);border-left:2px solid #10b981;padding:7px 9px;">
+              <strong>2026 Sovereign Standard:</strong> "Zero training, zero prompt retention, cryptographic deletion upon session termination."
+            </div>
+            <button type="button" class="dm-mini-btn ${dpaDone ? 'done' : 'primary'}" data-nt-op="DPA-VND">${dpaDone ? '✓ §8.4 Addendum Dispatched to 3 Vendors' : '⚡ Issue §8.4 Zero-Training Addendum'}</button>
+          </div>
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>iManage RBAC Permission Posture</span><span style="color:#00f5ff;">PARTNER_ONLY</span></div>
+            <p style="font-size:9.8px;color:var(--dm-muted);line-height:1.55;">All RAG queries cross-reference client audit SQL rows strictly matching caller partner permissions. Click Ask AI citations to verify paragraph provenance.</p>
+            <button type="button" class="dm-btn-accent" id="dm-nt-ask-legal">✨ Ask AI to Draft Board Statutory Memo</button>
+          </div>
+        </div>
+      `;
+    } else if (effectiveView === 'clinical_board') {
+      const bioDone = doneSet.has('BIO-904');
+      const qpDone = doneSet.has('BATCH-409');
+      panel.innerHTML = `
+        <div class="dm-nt-banner">
+          <div>
+            <div class="dm-nt-kicker">🧬 BIOLOGICS COLD-CHAIN &amp; PHASE-III CLINICAL TRIAL TELEMETRY</div>
+            <div class="dm-nt-title">Real-Time 2–8°C Excursion Curves, Site Enrollment Velocity &amp; QP Release</div>
+          </div>
+          <span class="dm-pill active">EMA ANNEX 15 VALIDATED</span>
+        </div>
+
+        <div class="dm-nt-grid2">
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Thermal Logger Curve — Lot BIO-904</span><span style="color:${bioDone ? '#10b981' : '#ff2d55'};">${bioDone ? '3.4°C Stabilized' : '7.1°C Approach Limit'}</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              ${renderSparkSvg(bioDone ? [7.1, 6.2, 5.1, 4.3, 3.8, 3.4] : [3.2, 3.8, 4.4, 5.2, 6.3, 7.1])}
+              <span style="font-size:9.6px;color:var(--dm-muted);">Spec: 2.0–8.0°C · Zurich Dry-Ice Station</span>
+            </div>
+            <button type="button" class="dm-mini-btn ${bioDone ? 'done' : 'primary'}" data-nt-op="BIO-904">${bioDone ? '✓ Dry-Ice Top-Up Scheduled (108h Hold)' : '⚡ Authorize SOP CC-114 Dry-Ice Top-Up'}</button>
+          </div>
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Qualified Person (QP) Electronic Sign-Off · Batch-409</span><span style="color:${qpDone ? '#10b981' : '#f59e0b'};">${qpDone ? 'RELEASED' : 'PENDING QP'}</span></div>
+            <div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:${qpDone ? 100 : 75}%;background:${qpDone ? '#10b981' : '#f59e0b'};"></div></div>
+            <div style="font-size:9.5px;color:var(--dm-muted);">Boston BOS-04 → Munich MUN-02 · Calibration Hash Verified</div>
+            <button type="button" class="dm-mini-btn ${qpDone ? 'done' : 'primary'}" data-nt-op="BATCH-409">${qpDone ? '✓ QP Signed &amp; Logged to Annex 15 Trail' : '⚡ Apply QP Electronic Release'}</button>
+          </div>
+        </div>
+
+        <div class="dm-nt-card">
+          <div class="dm-nt-card-head"><span>Phase-III Oncology Enrollment Velocity Across Active Trial Sites</span><span>Target: 100% Q4</span></div>
+          <div style="display:grid;grid-template-columns:120px 1fr 48px;gap:6px;align-items:center;font-size:9.6px;">
+            <span>Boston (BOS-04)</span><div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:94%;background:#10b981;"></div></div><strong>94%</strong>
+            <span>Munich (MUN-02)</span><div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:88%;background:#00f5ff;"></div></div><strong>88%</strong>
+            <span>Cambridge Core</span><div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:91%;background:#38bdf8;"></div></div><strong>91%</strong>
+            <span>Singapore Tuas</span><div class="dm-nt-bar-track"><div class="dm-nt-bar-fill" style="width:76%;background:#f59e0b;"></div></div><strong>76%</strong>
+          </div>
+        </div>
+      `;
+    } else if (effectiveView === 'cyber_topology') {
+      const isolated = doneSet.has('EU-MON-03') && doneSet.has('EU-MON-07');
+      panel.innerHTML = `
+        <div class="dm-nt-banner">
+          <div>
+            <div class="dm-nt-kicker">🛡️ ENTERPRISE CISO KILL-CHAIN &amp; LATERAL MOVEMENT CONTAINMENT</div>
+            <div class="dm-nt-title">Live Infrastructure Attack-Path Topology · CVE-2026-8841 Telemetry Quarantine</div>
+          </div>
+          <span style="font-size:11px;font-weight:800;color:${isolated ? '#10b981' : '#ff2d55'};">${isolated ? '✓ PATH SEVERED' : '● LATERAL RISK ON VLAN-44'}</span>
+        </div>
+
+        <div class="dm-node-flow">
+          <div class="dm-flow-box exposed">
+            <span style="font-size:8.2px;font-weight:800;color:#ff2d55;">EXT THREAT · CISA KEV</span>
+            <strong style="font-size:11px;">RCE Exploit PoC</strong>
+            <span style="font-size:9px;color:var(--dm-muted);">External SNMP scanner probe</span>
+          </div>
+          <div class="dm-flow-arrow">→</div>
+          <div class="dm-flow-box ${isolated ? 'isolated' : 'exposed'}">
+            <span style="font-size:8.2px;font-weight:800;color:${isolated ? '#10b981' : '#ff2d55'};">FRANKFURT VLAN-44</span>
+            <strong style="font-size:11px;">eu-mon-03 / 07</strong>
+            <span style="font-size:9px;color:var(--dm-muted);">${isolated ? 'ACL Isolated · Zero beacons' : 'Unpatched SNMP Collector'}</span>
+          </div>
+          <div class="dm-flow-arrow">${isolated ? '✕' : '→'}</div>
+          <div class="dm-flow-box ${isolated ? 'isolated' : ''}">
+            <span style="font-size:8.2px;font-weight:800;color:#38bdf8;">IDENTITY PLANE</span>
+            <strong style="font-size:11px;">IAM /Okta Vault</strong>
+            <span style="font-size:9px;color:var(--dm-muted);">${isolated ? 'SNMP Tokens Rotated' : 'Target credential hop'}</span>
+          </div>
+          <div class="dm-flow-arrow">${isolated ? '✕' : '→'}</div>
+          <div class="dm-flow-box isolated">
+            <span style="font-size:8.2px;font-weight:800;color:#10b981;">CROWN JEWEL DB</span>
+            <strong style="font-size:11px;">London SIEM &amp; ERP</strong>
+            <span style="font-size:9px;color:var(--dm-muted);">Protected · 0 exfiltration</span>
+          </div>
+        </div>
+
+        <div class="dm-nt-grid2">
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>IR Playbook SEC-09 Containment</span><span style="color:${isolated ? '#10b981' : '#ff2d55'};">${isolated ? 'CONTAINED' : 'ACTION NEEDED'}</span></div>
+            <p style="font-size:9.6px;color:var(--dm-muted);line-height:1.5;">Isolates VLAN-44 egress ACLs on both Frankfurt collectors and rotates SNMP v3 credentials before patch window.</p>
+            <button type="button" class="dm-mini-btn ${isolated ? 'done' : 'primary'}" id="dm-nt-isolate-all">${isolated ? '✓ VLAN-44 Quarantined &amp; Attack Path Severed' : '⚡ Execute Playbook SEC-09 (Quarantine Both Hosts)'}</button>
+          </div>
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Eastern EU Failover Comms (12 Staff)</span><span style="color:${doneSet.has('KYIV-SAT') ? '#10b981' : '#f59e0b'};">${doneSet.has('KYIV-SAT') ? 'SATCOM ON' : 'BGP -34%'}</span></div>
+            <p style="font-size:9.6px;color:var(--dm-muted);line-height:1.5;">Terrestrial availability below 70% triggers automated encrypted satcom check-in failover under COMMS-ALT-02.</p>
+            <button type="button" class="dm-mini-btn ${doneSet.has('KYIV-SAT') ? 'done' : 'primary'}" data-nt-op="KYIV-SAT">${doneSet.has('KYIV-SAT') ? '✓ Encrypted Satcom Check-In Active' : '⚡ Engage Satcom Failover'}</button>
+          </div>
+        </div>
+      `;
+    } else {
+      // entity_graph (Journalism & Investigative Research)
+      const foiaDone = doneSet.has('FOIA-441');
+      panel.innerHTML = `
+        <div class="dm-nt-banner">
+          <div>
+            <div class="dm-nt-kicker">🔎 INVESTIGATIVE ENTITY-RELATIONSHIP GRAPH &amp; FOIA VERIFICATION</div>
+            <div class="dm-nt-title">Cross-Linked Corporate Ownership Chains, Tenders &amp; Admiralty Evidence</div>
+          </div>
+          <span class="dm-pill active">OSCOLA &amp; ADMIRALTY A1/A2</span>
+        </div>
+
+        <div class="dm-node-flow">
+          <div class="dm-flow-box">
+            <span style="font-size:8.2px;font-weight:800;color:#f59e0b;">FOIA RELEASE #2026-441</span>
+            <strong style="font-size:11px;">$148.2M Contracts</strong>
+            <span style="font-size:9px;color:var(--dm-muted);">18 Municipal Biometric Awards</span>
+          </div>
+          <div class="dm-flow-arrow">⟷</div>
+          <div class="dm-flow-box">
+            <span style="font-size:8.2px;font-weight:800;color:#00f5ff;">UK COMPANIES HOUSE</span>
+            <strong style="font-size:11px;">Holding #14889210</strong>
+            <span style="font-size:9px;color:var(--dm-muted);">Beneficial Owner Cross-Match</span>
+          </div>
+          <div class="dm-flow-arrow">⟷</div>
+          <div class="dm-flow-box">
+            <span style="font-size:8.2px;font-weight:800;color:#10b981;">UNODA GENEVA · A1</span>
+            <strong style="font-size:11px;">IHL Verbatim p.11</strong>
+            <span style="font-size:9px;color:var(--dm-muted);">14 State Delegation Records</span>
+          </div>
+        </div>
+
+        <div class="dm-nt-grid2">
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>Fact-Check &amp; Right-of-Reply Gate</span><span style="color:${foiaDone ? '#10b981' : '#f59e0b'};">${foiaDone ? 'CLEARED A1' : 'PENDING SIGN-OFF'}</span></div>
+            <p style="font-size:9.6px;color:var(--dm-muted);line-height:1.5;">Cross-verifies every tender figure against original PDF line coordinates with one-click OSCOLA footnotes.</p>
+            <button type="button" class="dm-mini-btn ${foiaDone ? 'done' : 'primary'}" data-nt-op="FOIA-441">${foiaDone ? '✓ Fact-Check Cleared for Sunday Press' : '⚡ Lock Fact-Check &amp; Sign A1 Ledger'}</button>
+          </div>
+          <div class="dm-nt-card">
+            <div class="dm-nt-card-head"><span>OONI East Africa Network Corroboration</span><span style="color:#10b981;">640 PROBES</span></div>
+            <p style="font-size:9.6px;color:var(--dm-muted);line-height:1.5;">Independent PCAP evidence confirms 41.2% encrypted handshake collapse across ASNs 33771 and 36914.</p>
+            <button type="button" class="dm-mini-btn ${doneSet.has('OONI-KE-640') ? 'done' : 'primary'}" data-nt-op="OONI-KE-640">${doneSet.has('OONI-KE-640') ? '✓ PCAP Batch Corroborated' : '⚡ Verify PCAP Measurements'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Bind native workspace interactive controls
+    panel.querySelectorAll('[data-nt-op]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const opId = btn.dataset.ntOp;
+        const set = state.doneOpsByPreset[pr.id];
+        if (set.has(opId)) set.delete(opId);
+        else set.add(opId);
+        renderKpiStrip();
+        renderLeftPane();
+        renderNativeWorkspace();
+        showToast(`✓ Updated ${opId} — KPIs & audit log synchronized`);
+      });
+    });
+
+    panel.querySelector('#dm-nt-isolate-all')?.addEventListener('click', () => {
+      const set = state.doneOpsByPreset[pr.id];
+      const both = set.has('EU-MON-03') && set.has('EU-MON-07');
+      if (both) { set.delete('EU-MON-03'); set.delete('EU-MON-07'); }
+      else { set.add('EU-MON-03'); set.add('EU-MON-07'); }
+      renderKpiStrip();
+      renderLeftPane();
+      renderNativeWorkspace();
+      showToast(both ? 'Reopened VLAN-44 telemetry hosts' : '✓ Quarantined both VLAN-44 hosts — lateral kill-chain severed!');
+    });
+
+    panel.querySelector('#dm-nt-ask-legal')?.addEventListener('click', () => {
+      state.aiOpen = true;
+      syncAiDrawerVisibility();
+      if (window.innerWidth <= 760) setMobileView('ai');
+      runPrivateAiQuery('Which client AI deployments face sub-15-day statutory reporting clocks in Germany and California?');
+    });
+
+    const slOil = panel.querySelector('#dm-sl-oil');
+    const slDelay = panel.querySelector('#dm-sl-delay');
+    const slRates = panel.querySelector('#dm-sl-rates');
+    if (slOil) slOil.addEventListener('input', (e) => { state.stressOil = Number(e.target.value); renderNativeWorkspace(); });
+    if (slDelay) slDelay.addEventListener('input', (e) => { state.stressDelay = Number(e.target.value); renderNativeWorkspace(); });
+    if (slRates) slRates.addEventListener('input', (e) => { state.stressRates = Number(e.target.value); renderNativeWorkspace(); });
+  }
 
   function renderSparkSvg(arr) {
     if (!Array.isArray(arr) || arr.length < 2) return '';
@@ -1518,6 +2017,7 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
   function loadPreset(presetId, preserveBrand = false) {
     const pr = PRESETS[presetId] || PRESETS.business;
     state.presetId = pr.id;
+    state.stageMode = 'native';
     state.customPins = state.customPins.filter((p) => !p.isSample);
     if (!preserveBrand) {
       state.brandName = pr.brandDefault;
@@ -1537,6 +2037,7 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
     applyThemeVars();
     renderKpiStrip();
     renderLeftPane();
+    renderNativeWorkspace();
     if (mapEngine) mapEngine.flyTo(pr.centerLat, pr.centerLon, 1.0);
 
     const starters = document.getElementById('dm-ai-starters');
@@ -1669,6 +2170,19 @@ London SOC Failover Core,51.51,-0.13,SOC OPS,Nominal,Primary SIEM + air-gapped p
 
     document.querySelectorAll('[data-mview]').forEach((btn) => {
       btn.addEventListener('click', () => setMobileView(btn.dataset.mview));
+    });
+
+    document.querySelectorAll('[data-vsmode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.stageMode = btn.dataset.vsmode === 'globe' ? 'globe' : 'native';
+        renderNativeWorkspace();
+      });
+    });
+
+    window.addEventListener('message', (ev) => {
+      if (ev?.data?.type === 'sov_demo_load_preset' && ev.data.preset && PRESETS[ev.data.preset]) {
+        loadPreset(ev.data.preset, false);
+      }
     });
 
     if (window.innerWidth < 1080) state.aiOpen = false;

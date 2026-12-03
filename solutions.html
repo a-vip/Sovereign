@@ -1669,12 +1669,12 @@
           <h2 style="font-size:clamp(22px,3.2vw,38px);font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:-0.03em;margin-top:12px;line-height:1.1;">
             Test-Drive Your Own <span style="color:var(--cyan);">Private Sovereign Dashboard.</span>
           </h2>
-          <p style="font-size:12.8px;color:#94a3b8;line-height:1.75;max-width:740px;margin-top:8px;">
-            Switch across <strong>Business &amp; Supply Chain</strong>, <strong>Science &amp; Medical Labs</strong>,
-            <strong>Investigative Journalism</strong>, <strong>Legal</strong>, <strong>Finance</strong>, and
-            <strong>Cyber</strong>. Click <strong>🎨 Customize Brand</strong> to apply your own company logo, name &amp; palette,
-            trigger live workflows in the <strong>LIVE OPS</strong> table, or drop a <strong>.CSV</strong> into
-            <strong>+ IMPORT</strong> to plot your own sites straight onto the 3D globe and query them with zero-retention Private AI.
+          <p style="font-size:12.8px;color:#94a3b8;line-height:1.75;max-width:760px;margin-top:8px;">
+            Each vertical switches cleanly into its own native command surface: <strong>3D Global Supply Chain</strong>,
+            <strong>Hyper-Local London Grid Map</strong>, <strong>Quantitative VaR Stress Terminal</strong>,
+            <strong>CISO Attack-Path Containment Graph</strong>, <strong>Legal Statutory Matrix</strong>,
+            <strong>Pharma Cold-Chain Telemetry</strong>, or <strong>FOIA Entity Graph</strong> — plus <strong>🎨 Customize Brand</strong>
+            and live <strong>.CSV</strong> upload into Private RAG AI.
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1686,6 +1686,7 @@
 
       <div style="border-radius:20px;overflow:hidden;border:1px solid rgba(0,245,255,0.32);box-shadow:0 32px 90px rgba(0,0,0,0.6),0 0 50px rgba(0,245,255,0.08);background:#040814;">
         <iframe
+          id="sol-demo-iframe"
           src="demo.html?embed=1"
           title="Sovereign White-Label Interactive Demo Studio"
           loading="lazy"
@@ -1757,110 +1758,24 @@
     </div>
   </section>
 
-  <!-- FLAGSHIP INTERACTIVE 3D + PRIVATE RAG COMMAND SANDBOX -->
-  <section class="sim-section" id="sandbox">
+  <!-- HYPER-LOCAL COUNTRY, CITY & FACILITY COMMAND + RBAC ROLE-PERMISSIONED RAG SIMULATOR -->
+  <section class="sol-band sol-reveal" id="localized-sim" style="padding-top:26px;padding-bottom:34px;">
     <div class="sol-inner">
-      <div class="sim-shell" id="sandbox-shell">
-        <div class="sim-topbar">
-          <div class="sim-status-left">
-            <span class="sim-live-dot"></span>
-            <span>SOVEREIGN ENTERPRISE SANDBOX // INTERACTIVE PRIVATE INSTANCE SIMULATOR</span>
-          </div>
-          <span class="sim-pilot-tag" id="sim-pilot-badge">PILOT: 3–5 WEEKS</span>
+      <div class="section-header" style="max-width:820px;margin:0 auto 24px;text-align:center;">
+        <div class="section-badge" style="border-color:rgba(16,185,129,0.42);color:#34d399;background:rgba(16,185,129,0.08);">
+          ◈ Regional, Municipal &amp; Facility-Scale Deployments (No Globe Needed)
         </div>
+        <h2 style="font-size:clamp(22px,3.3vw,40px);font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:-0.03em;margin-top:12px;line-height:1.1;">
+          From Country Grids To <span style="color:#34d399;">Single-City &amp; Port Command.</span>
+        </h2>
+        <p style="font-size:13px;color:#94a3b8;line-height:1.75;margin-top:10px;">
+          Most operational teams run inside one country, metropolitan corridor, energy grid, or port complex.
+          Switch regional sites and toggle <strong>RBAC Clearance Roles</strong> below to see how Private RAG dynamically gates financial &amp; audit disclosures.
+        </p>
+      </div>
 
-        <!-- 8-Industry Interactive Selector -->
-        <div class="sim-tabs" id="sim-industry-tabs" role="tablist" aria-label="Choose industry simulation"></div>
-
-        <!-- Split Interactive Terminal -->
-        <div class="sim-stage">
-          <!-- Left: Interactive 3D Real-Earth Canvas -->
-          <div class="sim-globe-pane">
-            <div class="sim-globe-hud-top">
-              <span class="sim-hud-pill" id="sim-globe-title">01 // Live Fleet, Port &amp; Route Risk Command</span>
-              <span class="sim-drag-hint">⟲ Drag to Orbit</span>
-            </div>
-            <div class="sim-canvas-wrap">
-              <canvas id="sol-globe-canvas" aria-label="Interactive 3D enterprise intelligence globe"></canvas>
-            </div>
-            <div class="sim-globe-hud-bot">
-              <span>LAYER: <b id="sim-globe-layer">SAP TMS + AIS CORRIDORS</b></span>
-              <span>ZERO-WEBGL 60FPS · CLICK CITATION TO FOCUS PIN</span>
-            </div>
-          </div>
-
-          <!-- Right: Interactive Private Citation-Locked RAG AI Console -->
-          <div class="sim-rag-pane">
-            <div class="sim-rag-head">
-              <span class="sim-rag-kicker">⬡ Ask Private Sovereign AI — Click Any Query</span>
-              <span class="sim-rag-sub" id="sim-rag-index">PRIVATE VPC · ZERO RETENTION</span>
-            </div>
-
-            <div class="sim-prompt-chips" id="sim-prompt-chips"></div>
-
-            <div class="sim-rag-steps" id="sim-rag-steps">
-              <div class="sim-step done">① Embed (Private VPC)</div>
-              <div class="sim-step done">② Retrieve Top-K Chunks</div>
-              <div class="sim-step done">③ Lock Citations [1..N]</div>
-            </div>
-
-            <div class="sim-answer-box">
-              <div class="sim-active-q" id="sim-active-q"></div>
-              <div class="sim-rag-answer" id="sim-rag-answer"></div>
-              <div class="sim-cite-bar" id="sim-cite-bar"></div>
-            </div>
-
-            <!-- Interactive Citation Provenance Inspector -->
-            <div class="sim-inspector" id="sim-inspector">
-              <div class="sim-insp-head">
-                <span>✓ VERIFIED SOURCE PROVENANCE INSPECTOR</span>
-                <span>ZERO HALLUCINATION LOCK</span>
-              </div>
-              <div class="sim-insp-title" id="sim-insp-title"></div>
-              <div class="sim-insp-meta" id="sim-insp-meta"></div>
-              <div class="sim-insp-excerpt" id="sim-insp-excerpt"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Live Industry Data-Flow Architecture Strip -->
-        <div class="sim-pipe-bar">
-          <div class="pipe-node">
-            <div class="pipe-kicker">01 · Your Private Data Connectors</div>
-            <div class="pipe-chips" id="sim-connectors"></div>
-          </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-node">
-            <div class="pipe-kicker">02 · Isolated VPC Vector Engine</div>
-            <div class="pipe-chips">
-              <span class="pipe-chip">Zero AI Training</span>
-              <span class="pipe-chip">RBAC / SSO Enforced</span>
-            </div>
-          </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-node">
-            <div class="pipe-kicker">03 · Command Output</div>
-            <div class="pipe-chips">
-              <span class="pipe-chip">3D/2D Live Globe</span>
-              <span class="pipe-chip">Citation-Locked AI</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sandbox Action Footer -->
-        <div class="sim-bottom-cta">
-          <div class="sim-bottom-note">
-            <strong>Want this running on your own internal files &amp; live feeds?</strong> Start with a scoped 2–4 week working pilot.
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="enterprise.html?usecase=logistics" id="sim-commission-btn" class="btn-primary" style="padding:11px 18px;font-size:10.5px;">
-              Commission Logistics Blueprint →
-            </a>
-            <a href="https://app.sovdash.com/" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="padding:11px 16px;font-size:10.5px;">
-              Open Live Public Observatory ↗
-            </a>
-          </div>
-        </div>
+      <div id="local-cmd-root" style="border-radius:18px;border:1px solid rgba(52,211,153,0.28);background:linear-gradient(180deg,rgba(9,14,28,0.94),rgba(5,9,19,0.97));padding:20px;box-shadow:0 24px 70px rgba(0,0,0,0.5);">
+        <!-- Populated interactively by js/solutions-lab.js -->
       </div>
     </div>
   </section>
@@ -2472,8 +2387,8 @@
     </div>
   </footer>
 
-  <script src="js/world-coastlines.js?v=20261128f" defer></script>
-  <script src="js/solutions-lab.js?v=20261128f" defer></script>
+  <script src="js/world-coastlines.js?v=20261203a" defer></script>
+  <script src="js/solutions-lab.js?v=20261203a" defer></script>
   <script src="js/nav.js?v=20261201a" defer></script>
   <script src="js/transitions.js?v=20261128f" defer></script>
   <script src="js/cursor-trail.js?v=20261128f" defer></script>
